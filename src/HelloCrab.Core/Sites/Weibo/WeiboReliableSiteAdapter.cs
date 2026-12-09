@@ -108,9 +108,16 @@ public sealed class WeiboReliableSiteAdapter : ISiteAdapter
                 pageUrl,
                 requestBody);
 
+            var imageWorks = batch.Works.Count(work => work.Assets.Any(asset => asset.Type == MediaAssetType.Image));
+            var videoWorks = batch.Works.Count(work => work.Assets.Any(asset => asset.Type == MediaAssetType.Video));
+            var mediaDiagnostic = RuntimeLocalization.Format(
+                "Weibo.MediaDiagnostic",
+                "解析到 {0} 条可采集微博，含图片 {1} 条、含视频 {2} 条。",
+                batch.Works.Count, imageWorks, videoWorks);
+
             return batch with
             {
-                Diagnostic = JoinDiagnostics(technicalDiagnostic, batch.Diagnostic)
+                Diagnostic = JoinDiagnostics(JoinDiagnostics(technicalDiagnostic, mediaDiagnostic), batch.Diagnostic)
             };
         }
         catch (JsonException)

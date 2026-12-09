@@ -867,14 +867,7 @@ public sealed class PlaywrightBrowserService : IBrowserAutomationService
                 await GetActivePage().BringToFrontAsync();
             }
 
-            RaiseState(
-                true,
-                targetUrl,
-                RuntimeLocalization.Get(
-                    "BrowserState.VerificationInstruction",
-                    "请在 Chromium 中手动完成滑块或其他安全验证；验证通过后 HelloCrab 会自动继续"));
-
-            await WaitForVerificationToClearAsync(cancellationToken);
+            await WaitForVerificationToClearAsync(targetUrl, cancellationToken);
             RaiseState(
                 true,
                 targetUrl,
@@ -922,14 +915,7 @@ public sealed class PlaywrightBrowserService : IBrowserAutomationService
                             "已保持显示模式，请再次完成安全验证"),
                         cancellationToken);
 
-                    RaiseState(
-                        true,
-                        targetUrl,
-                        RuntimeLocalization.Get(
-                            "BrowserState.VerificationInstruction",
-                            "请在 Chromium 中手动完成滑块或其他安全验证；验证通过后 HelloCrab 会自动继续"));
-
-                    await WaitForVerificationToClearAsync(cancellationToken);
+                    await WaitForVerificationToClearAsync(targetUrl, cancellationToken);
                     await Task.Delay(500, cancellationToken);
                 }
             }
@@ -961,6 +947,7 @@ public sealed class PlaywrightBrowserService : IBrowserAutomationService
     }
 
     private async Task WaitForVerificationToClearAsync(
+        string targetUrl,
         CancellationToken cancellationToken)
     {
         var challengeSeen = false;
@@ -977,6 +964,16 @@ public sealed class PlaywrightBrowserService : IBrowserAutomationService
             var hasChallenge = await HasVerificationChallengeAsync(page, cancellationToken);
             if (hasChallenge)
             {
+                if (!challengeSeen)
+                {
+                    RaiseState(
+                        true,
+                        targetUrl,
+                        RuntimeLocalization.Get(
+                            "BrowserState.VerificationInstruction",
+                            "请在 Chromium 中手动完成滑块或其他安全验证；验证通过后 HelloCrab 会自动继续"));
+                }
+
                 challengeSeen = true;
                 clearRounds = 0;
             }
@@ -1012,31 +1009,39 @@ public sealed class PlaywrightBrowserService : IBrowserAutomationService
             var task = page.EvaluateAsync<bool>(
                 """
                 () => {
-                    const isVisible = element => {
-                        if (!(element instanceof Element)) return false;
-                        const style = getComputedStyle(element);
-                        if (style.display === 'none'
-                            || style.visibility === 'hidden'
-                            || Number(style.opacity) === 0)
+                    const isVisible = (element, minHeight = 24, minWidth = 50) => {
+                        if (!(element instanceof Element) || !element.isConnected)
                             return false;
                         const rect = element.getBoundingClientRect();
-                        return rect.width > 50 && rect.height > 24;
+                        if (rect.width <= minWidth || rect.height <= minHeight
+                            || rect.bottom <= 0 || rect.right <= 0
+                            || rect.top >= innerHeight || rect.left >= innerWidth)
+                            return false;
+
+                        for (let ancestor = element; ancestor instanceof Element;
+                             ancestor = ancestor.parentElement) {
+                            const style = getComputedStyle(ancestor);
+                            if (style.display === 'none'
+                                || style.visibility === 'hidden'
+                                || Number(style.opacity) === 0)
+                                return false;
+                        }
+
+                        return true;
                     };
 
-                    const textSignals = [
+                    const instructionSignals = [
                         '滑动滑块', '拖动滑块', '向右滑动', '完成拼图',
-                        '安全验证', '请完成验证', '验证码', '通过验证',
+                        '请完成验证', '请完成安全验证', '请进行安全验证',
                         '请拖动', '请按住滑块',
-                        'captcha', 'security verification', 'verify you are human',
-                        'drag the slider', 'complete the puzzle'
+                        'verify you are human', 'drag the slider',
+                        'complete the puzzle', 'security verification'
                     ];
 
-                    const selectorSignals = [
+                    const challengeWidgetSelectors = [
                         'iframe[src*="captcha" i]',
                         'iframe[src*="verify" i]',
                         'iframe[src*="challenge" i]',
-                        '[class*="captcha" i]',
-                        '[id*="captcha" i]',
                         '[class*="geetest" i]',
                         '[id*="geetest" i]',
                         '[class*="tcaptcha" i]',
@@ -1044,29 +1049,48 @@ public sealed class PlaywrightBrowserService : IBrowserAutomationService
                         '[class*="secsdk-captcha" i]',
                         '[class*="verify-bar" i]',
                         '[class*="slider" i][class*="verify" i]',
-                        '[class*="puzzle" i]'
+                        '[class*="puzzle" i][class*="verify" i]'
                     ];
 
-                    for (const selector of selectorSignals) {
+                    for (const selector of challengeWidgetSelectors) {
                         for (const element of document.querySelectorAll(selector)) {
-                            if (isVisible(element))
+                            // 小型嵌入框可能只是站点常驻组件，不能当作可操作的验证页。
+                            if (element instanceof HTMLIFrameElement
+                                ? isVisible(element, 80, 180)
+                                : isVisible(element))
                                 return true;
                         }
                     }
 
-                    const candidates = [
-                        ...document.querySelectorAll(
-                            'dialog, [role="dialog"], section, aside, div, p, span, button, h1, h2, h3'
-                        )
-                    ].filter(isVisible).slice(0, 3500);
+                    // 普通作品标题、评论和登录入口也可能包含“验证码”等词。
+                    // 只有验证弹层中的明确操作提示，或几乎没有其他内容的独立验证页，
+                    // 才能作为文字证据；不要扫描整个作品列表的文字。
+                    const bodyText = (document.body?.innerText || '').trim();
+                    const isStandaloneChallenge = bodyText.length > 0
+                        && bodyText.length < 800
+                        && document.querySelectorAll('a[href]').length < 5;
+                    const challengeContainerSelector =
+                        'dialog, [role="dialog"], [aria-modal="true"], '
+                        + '[class*="captcha" i], [id*="captcha" i], '
+                        + '[class*="verify" i], [id*="verify" i]';
+                    const candidates = document.querySelectorAll(
+                        'p, span, button, label, h1, h2, h3'
+                    );
 
                     for (const element of candidates) {
-                        const text = (element.innerText || element.textContent || '')
-                            .trim()
-                            .toLowerCase();
-                        if (!text || text.length > 260)
+                        // 先用廉价的 textContent 缩小候选，再检查实际可见文字。
+                        const rawText = (element.textContent || '').trim().toLowerCase();
+                        if (!rawText || rawText.length > 120
+                            || !instructionSignals.some(signal => rawText.includes(signal))
+                            || !isVisible(element, 12))
                             continue;
-                        if (textSignals.some(signal => text.includes(signal.toLowerCase())))
+
+                        const text = (element.innerText || '').trim().toLowerCase();
+                        if (!instructionSignals.some(signal => text.includes(signal)))
+                            continue;
+
+                        const container = element.closest(challengeContainerSelector);
+                        if ((container && isVisible(container)) || isStandaloneChallenge)
                             return true;
                     }
 
@@ -1419,6 +1443,16 @@ public sealed class PlaywrightBrowserService : IBrowserAutomationService
 
         if (_captureLockEnabled && ReferenceEquals(page, _lockedPage))
         {
+            // 真正的验证页可能通过整页跳转打开。允许其停留，等待采集器
+            // 解除页面锁定并交给用户操作，不能按误导航强制带回作者主页。
+            if (IsLikelyVerificationUrl(currentUrl))
+            {
+                UpdateUrl(currentUrl, RuntimeLocalization.Get(
+                    "BrowserState.VerificationDetected",
+                    "检测到网站安全验证，已暂停自动采集"));
+                return;
+            }
+
             if (!IsSameAuthorLocation(currentUrl, _lockedUrl))
             {
                 await RestoreLockedPageAsync(page, currentUrl);

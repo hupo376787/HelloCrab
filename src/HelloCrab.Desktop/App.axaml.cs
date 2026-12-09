@@ -195,6 +195,7 @@ public partial class App : Application
             mainWindow.Show();
             Program.HideEarlyStartupSplash();
             splash.Close();
+            _ = mainWindow.CheckImageCacheAtStartupAsync();
         }
         catch (Exception ex)
         {

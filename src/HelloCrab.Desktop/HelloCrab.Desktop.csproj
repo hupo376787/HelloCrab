@@ -47,8 +47,35 @@
     <!-- HotAvalonia：开发期 AXAML 热重载；不会作为应用依赖传递。 -->
     <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.1.0" PrivateAssets="All" Publish="True" />
     <PackageReference Include="HotAvalonia" Version="3.1.3" PrivateAssets="All" Publish="True" />
-    <PackageReference Include="Microsoft.Playwright" Version="1.61.0" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.61.0" GeneratePathProperty="true" />
     <PackageReference Include="YoloDotNet" Version="4.2.0" />
     <PackageReference Include="YoloDotNet.ExecutionProvider.Cpu" Version="1.1.0" />
   </ItemGroup>
+  <!-- 浏览器本体可以首次运行下载，安装器必须随发布包提供。 -->
+  <Target Name="EnsurePublishedPlaywrightDriver" AfterTargets="Publish">
+    <PropertyGroup>
+      <_DriverPlatform Condition="'$(RuntimeIdentifier)' == 'win-x64' Or '$(RuntimeIdentifier)' == 'win-arm64'">win32_x64</_DriverPlatform>
+      <_DriverPlatform Condition="'$(RuntimeIdentifier)' == 'linux-x64'">linux-x64</_DriverPlatform>
+      <_DriverPlatform Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">linux-arm64</_DriverPlatform>
+      <_DriverPlatform Condition="'$(RuntimeIdentifier)' == 'osx-x64'">darwin-x64</_DriverPlatform>
+      <_DriverPlatform Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">darwin-arm64</_DriverPlatform>
+      <_DriverNodeName Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-'))">node.exe</_DriverNodeName>
+      <_DriverNodeName Condition="'$(_DriverNodeName)' == ''">node</_DriverNodeName>
+    </PropertyGroup>
+    <Error Condition="'$(_DriverPlatform)' == ''" Text="请指定桌面 RuntimeIdentifier：$(RuntimeIdentifier)。" />
+    <ItemGroup>
+      <_DriverPackage Include="$(PkgMicrosoft_Playwright)/.playwright/package/**/*" />
+      <_DriverNode Include="$(PkgMicrosoft_Playwright)/.playwright/node/$(_DriverPlatform)/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_DriverPackage)"
+          DestinationFiles="@(_DriverPackage->'$(PublishDir).playwright/package/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_DriverNode)"
+          DestinationFiles="@(_DriverNode->'$(PublishDir).playwright/node/$(_DriverPlatform)/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(PkgMicrosoft_Playwright)/.playwright/node/LICENSE"
+          DestinationFolder="$(PublishDir).playwright/node/" SkipUnchangedFiles="true" />
+    <Error Condition="!Exists('$(PublishDir).playwright/package/cli.js') Or !Exists('$(PublishDir).playwright/node/$(_DriverPlatform)/$(_DriverNodeName)')"
+           Text="发布失败：缺少 Chromium 安装组件 .playwright。请还原 Microsoft.Playwright NuGet 包后重新发布。" />
+  </Target>
 </Project>

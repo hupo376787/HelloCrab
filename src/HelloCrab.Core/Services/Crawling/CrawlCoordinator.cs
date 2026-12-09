@@ -623,6 +623,20 @@ public sealed class CrawlCoordinator : IAsyncDisposable
                                 _downloadOptions,
                                 _personDetectionSessionId,
                                 cancellationToken);
+                            if (downloadResult.CreatedOutputCount == 0
+                                && downloadResult.ExistingOutputCount == 0)
+                            {
+                                // 例如只选图片而当前作品只有视频：没有执行下载，不能落完成索引。
+                                // 否则以后启用对应类型时，该作品也会被当成历史作品跳过。
+                                _consecutiveCompletedDuplicates = 0;
+                                Interlocked.Increment(ref _skippedCount);
+                                RaiseLog(RuntimeLocalization.Format(
+                                    "Log.Crawl.NoSelectedOutputs",
+                                    "当前下载选项未产生文件，未标记完成：{0}（媒体类型：{1}）。",
+                                    work.WorkId,
+                                    string.Join(", ", work.Assets.Select(asset => asset.Type).Distinct())));
+                                break;
+                            }
                             await _index.MarkCompletedAsync(authorFolder, completionKey, cancellationToken);
                             if (downloadResult.AllSelectedOutputsAlreadyExisted)
                             {
@@ -1522,8 +1536,8 @@ public sealed class CrawlCoordinator : IAsyncDisposable
 
     private static string FormatCurrentWork(WorkItem work)
         => string.IsNullOrWhiteSpace(work.Description)
-            ? work.AuthorName
-            : $"{work.AuthorName} - {work.Description}";
+            ? "-"
+            : work.Description;
 
     private string GetAuthorFolder(string downloadRoot, WorkItem work)
     {

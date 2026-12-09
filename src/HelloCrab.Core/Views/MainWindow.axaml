@@ -10,8 +10,8 @@
     Icon="avares://HelloCrab.Core/Assets/app-icon.ico"
     Width="1600"
     Height="1000"
-    MinWidth="1120"
-    MinHeight="720"
+    MinWidth="90"
+    MinHeight="90"
     WindowStartupLocation="CenterScreen"
     WindowDecorations="None"
     ExtendClientAreaToDecorationsHint="True"
@@ -222,1096 +222,1180 @@
             Background="{DynamicResource PageBackgroundColor}"
             BorderThickness="0">
       <Grid x:Name="RootGrid" RowDefinitions="78,*">
-    <!-- 动态封面背景：没有当前作品时显示底层渐变。 -->
-    <Border Grid.RowSpan="2">
-      <Border.Background>
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Color="#5B21B6" Offset="0" />
-          <GradientStop Color="#BE185D" Offset="0.48" />
-          <GradientStop Color="#0369A1" Offset="1" />
-        </LinearGradientBrush>
-      </Border.Background>
-    </Border>
-    <Image Grid.RowSpan="2"
-           Source="{Binding CurrentCoverImage}"
-           Stretch="UniformToFill"
-           Opacity="0.82"
-           RenderOptions.BitmapInterpolationMode="HighQuality">
-      <Image.RenderTransform>
-        <ScaleTransform ScaleX="1.08" ScaleY="1.08" />
-      </Image.RenderTransform>
-      <Image.Effect>
-        <BlurEffect Radius="26" />
-      </Image.Effect>
-    </Image>
-    <Border Grid.RowSpan="2" Background="{DynamicResource BackgroundOverlayColor}" />
-
-    <!-- 自定义标题栏 -->
-    <Grid Grid.Row="0"
-          ColumnDefinitions="Auto,*,Auto"
-          Background="{DynamicResource TitleBarColor}"
-          Panel.ZIndex="100">
-      <Grid Grid.Column="0"
-            Margin="18,8,10,8"
-            ColumnDefinitions="56,Auto"
-            ColumnSpacing="12"
-            VerticalAlignment="Center"
-            PointerPressed="TitleBar_PointerPressed">
-        <Border Width="52" Height="52" CornerRadius="10" Background="#28FFFFFF" Padding="6">
-          <Image Source="avares://HelloCrab.Core/Assets/app-icon.png" Stretch="Uniform" />
+        <!-- 动态封面背景：没有当前作品时显示底层渐变。 -->
+        <Border Grid.RowSpan="2">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+              <GradientStop Color="#5B21B6" Offset="0" />
+              <GradientStop Color="#BE185D" Offset="0.48" />
+              <GradientStop Color="#0369A1" Offset="1" />
+            </LinearGradientBrush>
+          </Border.Background>
         </Border>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock Text="HelloCrab" FontSize="23" FontWeight="Bold" Foreground="White" />
-          <TextBlock Text="Avalonia + Playwright + AI" FontSize="12" Foreground="#DFFFFFFF" Margin="0,2,0,0" />
-        </StackPanel>
-      </Grid>
+        <Image Grid.RowSpan="2"
+               Source="{Binding CurrentCoverImage}"
+               Stretch="UniformToFill"
+               Opacity="0.82"
+               RenderOptions.BitmapInterpolationMode="HighQuality">
+          <Image.RenderTransform>
+            <ScaleTransform ScaleX="1.08" ScaleY="1.08" />
+          </Image.RenderTransform>
+          <Image.Effect>
+            <BlurEffect Radius="26" />
+          </Image.Effect>
+        </Image>
+        <Border Grid.RowSpan="2" Background="{DynamicResource BackgroundOverlayColor}" />
 
-      <Border Grid.Column="1"
-              Background="Transparent"
-              PointerPressed="TitleBar_PointerPressed" />
-
-      <StackPanel Grid.Column="2"
-                  Orientation="Horizontal"
-                  Spacing="0"
-                  Margin="0"
-                   HorizontalAlignment="Right"
-                   VerticalAlignment="Top">
-        <Button Classes="windowButton"
-                Command="{Binding ToggleThemeCommand}"
-                ToolTip.Tip="{Binding ThemeButtonText}">
-          <TextBlock Text="{Binding ThemeIcon}"
-                     FontSize="17"
-                     FontWeight="SemiBold"
-                     Foreground="White"
-                     HorizontalAlignment="Center"
-                      VerticalAlignment="Center" />
-        </Button>
-        <Button Classes="windowButton"
-                Command="{Binding ToggleHistoryCommand}"
-                ToolTip.Tip="{Binding HistoryButtonText}">
-          <Grid Width="16" Height="16">
-            <Border BorderBrush="White"
-                    BorderThickness="1.5"
-                    CornerRadius="2" />
-            <Border Width="1.5"
-                    Height="11"
-                    Margin="0,0,3,0"
-                    Background="White"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center" />
+        <!-- 自定义标题栏 -->
+        <Grid x:Name="TitleBar"
+              Grid.Row="0"
+              ColumnDefinitions="Auto,*,Auto"
+              Background="{DynamicResource TitleBarColor}"
+              Panel.ZIndex="100">
+          <Grid Grid.Column="0"
+                Margin="18,8,10,8"
+                ColumnDefinitions="56,Auto"
+                ColumnSpacing="12"
+                VerticalAlignment="Center">
+            <Border Width="52" Height="52" CornerRadius="10" Background="#28FFFFFF" Padding="6">
+              <Image Source="avares://HelloCrab.Core/Assets/app-icon.png" Stretch="Uniform" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="HelloCrab" FontSize="23" FontWeight="Bold" Foreground="White" />
+              <TextBlock Text="Avalonia + Playwright + AI" FontSize="12" Foreground="#DFFFFFFF" Margin="0,2,0,0" />
+            </StackPanel>
           </Grid>
-        </Button>
-        <Button Classes="windowButton" Click="MinimizeButton_Click" ToolTip.Tip="{DynamicResource Lang.Window.Minimize}">
-          <Viewbox Width="14" Height="14" Stretch="Uniform">
-            <Path Data="M 1,7 L 13,7"
-                  Stroke="White"
-                  StrokeThickness="1.5"
-                  StrokeLineCap="Round" />
-          </Viewbox>
-        </Button>
-        <Button Classes="windowButton" Click="MaximizeButton_Click" ToolTip.Tip="{DynamicResource Lang.Window.Maximize}">
-          <Viewbox Width="14" Height="14" Stretch="Uniform">
-            <Rectangle Width="10"
-                       Height="10"
-                       Stroke="White"
-                       StrokeThickness="1"
-                       Fill="Transparent" />
-          </Viewbox>
-        </Button>
-        <Button Classes="windowButton closeButton" Click="CloseButton_Click" ToolTip.Tip="{DynamicResource Lang.Window.Close}">
-          <Viewbox Width="14" Height="14" Stretch="Uniform">
-            <Path Data="M 2,2 L 12,12 M 12,2 L 2,12"
-                  Stroke="White"
-                  StrokeThickness="1.5"
-                  StrokeLineCap="Round" />
-          </Viewbox>
-        </Button>
-      </StackPanel>
-    </Grid>
 
-    <Grid x:Name="ContentGrid" Grid.Row="1"
-          Margin="20,14,8,20"
-          ColumnDefinitions="*,Auto">
-      <!-- 主内容参与布局；历史显示时此区域自动收缩。 -->
-      <Grid x:Name="MainWorkspace" Grid.Column="0"
-            Margin="0,0,8,0"
-            ColumnDefinitions="430,*"
-            ColumnSpacing="16">
-        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-          <StackPanel Spacing="14">
-            <Border Classes="card">
-              <StackPanel Spacing="11">
-                <TextBlock Text="{DynamicResource Lang.Browser.Title}" FontSize="18" FontWeight="SemiBold" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                  <StackPanel VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="{DynamicResource Lang.Browser.Headless}" FontWeight="Medium" />
-                    <TextBlock Classes="caption"
-                               Text="{DynamicResource Lang.Browser.HeadlessDescription}"
-                               TextWrapping="Wrap" />
-                  </StackPanel>
-                  <ToggleSwitch Grid.Column="1"
-                                IsChecked="{Binding IsHeadlessMode, Mode=TwoWay}"
-                                IsEnabled="{Binding CanChangeBrowserMode}"
-                                OnContent="{DynamicResource Lang.Common.Enabled}"
-                                OffContent="{DynamicResource Lang.Common.Disabled}"
-                                VerticalAlignment="Center" />
-                </Grid>
-                <TextBlock Classes="caption"
-                           Text="{Binding BrowserModeStatusText}"
-                           TextWrapping="Wrap" />
-                <ComboBox ItemsSource="{Binding Platforms}"
-                          SelectedItem="{Binding SelectedPlatform}"
-                          MinHeight="42">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="models:PlatformOption">
-                      <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Border Width="22"
-                                Height="22"
-                                CornerRadius="11"
-                                Background="#14FFFFFF"
-                                ClipToBounds="True"
-                                VerticalAlignment="Center">
-                          <Image Source="{Binding Icon}"
-                                 Width="22"
-                                 Height="22"
-                                 Stretch="UniformToFill" />
-                        </Border>
-                        <TextBlock Text="{Binding DisplayName}"
-                                   VerticalAlignment="Center" />
-                      </StackPanel>
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                  <Button Classes="sectionAction" Content="{Binding InstallChromiumButtonText}" Command="{Binding InstallChromiumCommand}" />
-                  <Button Grid.Column="1"
-                          Content="{Binding OpenBrowserButtonText}"
-                          Classes="coral sectionAction"
-                          Command="{Binding OpenBrowserCommand}" />
-                </Grid>
-                <TextBlock Classes="caption"
-                           Text="{DynamicResource Lang.Browser.ChromiumPathHint}"
-                           TextWrapping="Wrap" />
-                <StackPanel IsVisible="{Binding IsChromiumInstallProgressVisible}"
-                            Spacing="4">
-                  <ProgressBar Minimum="0"
-                               Maximum="100"
-                               Height="8"
-                               IsIndeterminate="{Binding IsChromiumInstallProgressIndeterminate}"
-                               Value="{Binding ChromiumInstallProgressPercent}" />
-                  <TextBlock Classes="caption"
-                             Text="{Binding ChromiumInstallProgressText}"
-                             TextWrapping="Wrap" />
-                </StackPanel>
-                <TextBlock Classes="caption" Text="{DynamicResource Lang.Browser.CurrentUrl}" />
-                <TextBox Text="{Binding CurrentUrl, Mode=TwoWay}"
-                         IsReadOnly="{Binding IsCurrentUrlReadOnly}"
-                         PlaceholderText="{DynamicResource Lang.Browser.UrlWatermark}"
-                         TextWrapping="Wrap"
-                         MinHeight="54" />
-              </StackPanel>
-            </Border>
+          <Border Grid.Column="1"
+                  Background="Transparent" />
 
-            <Border Classes="card">
-              <StackPanel Spacing="11">
-                <TextBlock Text="{DynamicResource Lang.Capture.Title}" FontSize="18" FontWeight="SemiBold" />
-                <CheckBox Content="{DynamicResource Lang.Capture.StopOnDuplicate}" IsChecked="{Binding StopOnDuplicateThreshold}" />
-                <Grid ColumnDefinitions="*,126" ColumnSpacing="12">
-                  <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource Lang.Capture.DuplicateThreshold}" FontWeight="Medium" />
-                    <TextBlock Classes="caption" Text="{DynamicResource Lang.Capture.DuplicateThresholdHint}" />
-                  </StackPanel>
-                  <Grid Grid.Column="1"
-                        Height="42"
-                        ClipToBounds="False">
-                    <NumericUpDown Classes="thresholdNumeric"
-                                   Value="{Binding DuplicateStopThreshold}"
-                                   Minimum="1"
-                                   Maximum="10000"
-                                   Increment="1"
-                                   IsEnabled="{Binding StopOnDuplicateThreshold}" />
-                    <!-- 覆盖层只负责绘制完整外框，避免 Fluent 模板中的 TextBox 负 Margin 吃掉右侧边框。 -->
-                    <Border IsHitTestVisible="False"
-                            BorderBrush="{DynamicResource BorderColor}"
-                            BorderThickness="1"
-                            CornerRadius="5" />
-                  </Grid>
-                </Grid>
-                <Grid ColumnDefinitions="*,126" ColumnSpacing="12">
-                  <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource Lang.Capture.PageDelay}"
-                               FontWeight="Medium" />
-                    <TextBlock Classes="caption"
-                               Text="{DynamicResource Lang.Capture.PageDelayHint}"
-                               TextWrapping="Wrap" />
-                  </StackPanel>
-                  <Grid Grid.Column="1"
-                        Height="42"
-                        ClipToBounds="False">
-                    <NumericUpDown Classes="thresholdNumeric"
-                                   Value="{Binding PageDelaySeconds}"
-                                   Minimum="2"
-                                   Increment="1" />
-                    <Border IsHitTestVisible="False"
-                            BorderBrush="{DynamicResource BorderColor}"
-                            BorderThickness="1"
-                            CornerRadius="5" />
-                  </Grid>
-                </Grid>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                  <Button Content="{DynamicResource Lang.Capture.Start}"
-                          Classes="coral sectionAction"
-                          Command="{Binding StartCaptureCommand}" />
-                  <Button Grid.Column="1"
-                          Classes="sectionAction"
-                          Content="{DynamicResource Lang.Capture.Stop}"
-                          IsEnabled="{Binding CanStopCurrentTask}"
-                          Click="StopCaptureButton_Click" />
-                </Grid>
-              </StackPanel>
-            </Border>
-
-            <Border Classes="card">
-              <StackPanel Spacing="11">
-                <TextBlock Text="{DynamicResource Lang.Download.Title}" FontSize="18" FontWeight="SemiBold" />
-                <Grid ColumnDefinitions="*,42" ColumnSpacing="8">
-                  <TextBox Text="{Binding DownloadRoot}"
-                           PlaceholderText="{DynamicResource Lang.Download.RootWatermark}"
-                           VerticalContentAlignment="Center" />
-                  <Button Grid.Column="1"
-                          Width="42"
-                          Height="42"
-                          Padding="0"
-                          Content="..."
-                          FontSize="18"
-                          HorizontalContentAlignment="Center"
-                          VerticalContentAlignment="Center"
-                          HorizontalAlignment="Right"
-                          Click="SelectFolder_Click"
-                          ToolTip.Tip="{DynamicResource Lang.Download.SelectFolder}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,126,Auto" ColumnSpacing="8">
-                  <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource Lang.Download.SpeedLimit}"
-                               FontWeight="Medium" />
-                    <TextBlock Classes="caption"
-                               Text="{DynamicResource Lang.Download.SpeedLimitDescription}"
-                               TextWrapping="Wrap" />
-                  </StackPanel>
-                  <Grid Grid.Column="1"
-                        Height="42"
-                        VerticalAlignment="Center"
-                        ClipToBounds="False">
-                    <NumericUpDown Classes="thresholdNumeric"
-                                   Value="{Binding DownloadSpeedLimitMBps}"
-                                   Minimum="0"
-                                   Maximum="10000"
-                                   Increment="0.5"
-                                   FormatString="0.##" />
-                    <Border IsHitTestVisible="False"
-                            BorderBrush="{DynamicResource BorderColor}"
-                            BorderThickness="1"
-                            CornerRadius="5" />
-                  </Grid>
-                  <TextBlock Grid.Column="2"
-                             Text="MB/s"
-                             VerticalAlignment="Center" />
-                </Grid>
-                <Border Height="1"
-                        Margin="0,4,0,2"
-                        Background="{DynamicResource SettingsDividerColor}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                  <StackPanel Spacing="3" VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource Lang.Download.ImageCache}" FontWeight="Medium" />
-                    <TextBlock Classes="caption"
-                               Text="{Binding ImageCachePathText}"
-                               TextWrapping="Wrap" />
-                    <TextBlock Classes="caption"
-                               Text="{DynamicResource Lang.Download.ImageCacheDescription}"
-                               TextWrapping="Wrap" />
-                  </StackPanel>
-                  <Button Grid.Column="1"
-                          Classes="sectionAction"
-                          MinWidth="140"
-                          Content="{Binding ClearImageCacheButtonText}"
-                          Command="{Binding ClearImageCacheCommand}" />
-                </Grid>
-                <Border Height="1"
-                        Margin="0,4,0,2"
-                        Background="{DynamicResource SettingsDividerColor}" />
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
-                  <CheckBox Content="{DynamicResource Lang.Download.DateTimeOnlyFileName}"
-                            IsChecked="{Binding DateTimeOnlyFileName}"
-                            VerticalAlignment="Center" />
-                  <CheckBox Grid.Column="1"
-                            Content="{DynamicResource Lang.Download.IncludeWorkId}"
-                            IsChecked="{Binding IncludeWorkId}"
-                            VerticalAlignment="Center" />
-                </Grid>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
-                  <CheckBox Content="{DynamicResource Lang.Download.Video}"
-                            IsChecked="{Binding DownloadVideo}"
-                            VerticalAlignment="Center" />
-                  <CheckBox Grid.Column="1"
-                            Content="{DynamicResource Lang.Download.Image}"
-                            IsChecked="{Binding DownloadImage}"
-                            VerticalAlignment="Center" />
-                </Grid>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
-                  <CheckBox Content="{DynamicResource Lang.Download.LivePhoto}"
-                            IsChecked="{Binding DownloadLivePhoto}"
-                            VerticalAlignment="Center" />
-                  <CheckBox Grid.Column="1"
-                            Content="{DynamicResource Lang.Download.Cover}"
-                            IsChecked="{Binding DownloadCover}"
-                            VerticalAlignment="Center" />
-                </Grid>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
-                  <CheckBox Content="{DynamicResource Lang.Download.Music}"
-                            IsChecked="{Binding DownloadMusic}"
-                            VerticalAlignment="Center" />
-                  <CheckBox Grid.Column="1"
-                            Content="{DynamicResource Lang.Download.UpdateAuthorNickname}"
-                            IsChecked="{Binding UpdateAuthorNickname}"
-                            VerticalAlignment="Center" />
-                </Grid>
-                <Border Height="1"
-                        Margin="0,4,0,2"
-                        Background="{DynamicResource SettingsDividerColor}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                  <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding ScheduledDownloadStatusText}"
-                               FontWeight="Medium"
-                               TextWrapping="Wrap" />
-                    <TextBlock Classes="caption"
-                               Text="{DynamicResource Lang.Schedule.Description}"
-                               TextWrapping="Wrap" />
-                  </StackPanel>
-                  <Button Grid.Column="1"
-                          Classes="sectionAction"
-                          MinWidth="120"
-                          Content="{DynamicResource Lang.Schedule.Button}"
-                          Command="{Binding OpenScheduledDownloadEditorCommand}"
-                          VerticalAlignment="Center" />
-                </Grid>
-                <Border Height="1"
-                        Margin="0,4,0,2"
-                        Background="{DynamicResource SettingsDividerColor}" />
-                <CheckBox Content="{DynamicResource Lang.Download.CheckAudio}"
-                          IsChecked="{Binding CheckVideoAudio}" />
-                <TextBlock Classes="caption"
-                           Text="{DynamicResource Lang.Download.CheckAudioDescription}"
-                           TextWrapping="Wrap" />
-                <TextBlock Classes="caption"
-                           Foreground="#F59E0B"
-                           Text="{DynamicResource Lang.Download.CheckAudioImpact}"
-                           TextWrapping="Wrap" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                  <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <Grid ColumnDefinitions="Auto,*"
-                          IsVisible="{Binding IsFfmpegAvailable}">
-                      <TextBlock Classes="caption"
-                                 Text="{DynamicResource Lang.Download.FfmpegAvailableLabel}" />
-                      <TextBlock Grid.Column="1"
-                                 Classes="caption"
-                                 Text="{Binding FfmpegDirectory}"
-                                 TextWrapping="Wrap" />
-                    </Grid>
-                    <TextBlock Classes="caption"
-                               IsVisible="{Binding IsFfmpegMissing}"
-                               Text="{DynamicResource Lang.Download.FfmpegNotFound}"
-                               TextWrapping="Wrap" />
-                    <TextBlock Classes="caption"
-                               IsVisible="{Binding IsFfmpegUnsupported}"
-                               Text="{DynamicResource Lang.Download.FfmpegUnsupported}"
-                               TextWrapping="Wrap" />
-                  </StackPanel>
-                  <Button Grid.Column="1"
-                          Classes="sectionAction"
-                          MinWidth="145"
-                          Content="{Binding InstallFfmpegButtonText}"
-                          Command="{Binding InstallFfmpegCommand}"
-                          IsVisible="{Binding IsFfmpegAutoInstallSupported}" />
-                </Grid>
-                <StackPanel IsVisible="{Binding IsFfmpegInstallProgressVisible}"
-                            Spacing="4">
-                  <ProgressBar Minimum="0"
-                               Maximum="100"
-                               Height="8"
-                               IsIndeterminate="{Binding IsFfmpegInstallProgressIndeterminate}"
-                               Value="{Binding FfmpegInstallProgressPercent}" />
-                  <TextBlock Classes="caption"
-                             Text="{Binding FfmpegInstallProgressText}"
-                             TextWrapping="Wrap" />
-                </StackPanel>
-                <TextBlock Classes="caption"
-                           IsVisible="{Binding IsFfmpegAutoInstallSupported}"
-                           Text="{DynamicResource Lang.Download.FfmpegDescription}"
-                           TextWrapping="Wrap" />
-                <Border Height="1"
-                        Margin="0,4,0,2"
-                        Background="{DynamicResource SettingsDividerColor}" />
-                <CheckBox Content="{DynamicResource Lang.Download.PersonDetection}"
-                          IsChecked="{Binding EnablePersonDetection}" />
-                <Grid ColumnDefinitions="Auto,*,54"
-                      ColumnSpacing="10"
-                      IsEnabled="{Binding EnablePersonDetection}"
-                      MinHeight="36">
-                  <TextBlock Text="{DynamicResource Lang.Download.PersonDetectionConfidence}"
-                             VerticalAlignment="Center" />
-                  <Slider Grid.Column="1"
-                          Minimum="0.10"
-                          Maximum="0.95"
-                          SmallChange="0.05"
-                          LargeChange="0.10"
-                          TickFrequency="0.05"
-                          IsSnapToTickEnabled="True"
-                          Value="{Binding PersonDetectionConfidence, Mode=TwoWay}"
-                          VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="2"
-                             Text="{Binding PersonDetectionConfidenceText}"
-                             FontWeight="SemiBold"
-                             HorizontalAlignment="Right"
-                             VerticalAlignment="Center" />
-                </Grid>
-                <TextBlock Classes="caption"
-                           Text="{DynamicResource Lang.Download.PersonDetectionConfidenceDescription}"
-                           TextWrapping="Wrap" />
-                <StackPanel Spacing="2">
-                  <Grid ColumnDefinitions="Auto,*"
-                        IsVisible="{Binding IsPersonDetectionModelFound}">
-                    <TextBlock Classes="caption"
-                               FontWeight="Medium"
-                               Text="{DynamicResource Lang.Download.PersonDetectionModelFoundLabel}" />
-                    <TextBlock Grid.Column="1"
-                               Classes="caption"
-                               FontWeight="Medium"
-                               Text="{Binding PersonDetectionModelName}"
-                               TextWrapping="Wrap" />
-                  </Grid>
-                  <Grid ColumnDefinitions="Auto,*"
-                        IsVisible="{Binding IsPersonDetectionModelFound}">
-                    <TextBlock Classes="caption"
-                               Text="{DynamicResource Lang.Download.PersonDetectionModelLocationLabel}" />
-                    <TextBlock Grid.Column="1"
-                               Classes="caption"
-                               Text="{Binding PersonDetectionModelPath}"
-                               TextWrapping="Wrap" />
-                  </Grid>
-                  <TextBlock Classes="caption"
-                             FontWeight="Medium"
-                             IsVisible="{Binding IsPersonDetectionModelMissing}"
-                             Text="{DynamicResource Lang.Download.PersonDetectionModelMissing}"
-                             TextWrapping="Wrap" />
-                </StackPanel>
-                <TextBlock Classes="caption"
-                           Text="{DynamicResource Lang.Download.PersonDetectionDescription}"
-                           TextWrapping="Wrap" />
-                <TextBlock Classes="caption"
-                           Foreground="#F59E0B"
-                           Text="{DynamicResource Lang.Download.PersonDetectionImpact}"
-                           TextWrapping="Wrap" />
-              </StackPanel>
-            </Border>
-
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Text="{DynamicResource Lang.PushPlus.Title}" FontSize="18" FontWeight="SemiBold" />
-                <TextBlock Classes="caption"
-                           Text="{DynamicResource Lang.PushPlus.Description}"
-                           TextWrapping="Wrap" />
-                <TextBox Text="{Binding PushPlusToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         PlaceholderText="{DynamicResource Lang.PushPlus.Watermark}"
-                         MaxLength="256"
-                         MinHeight="42"
-                         VerticalContentAlignment="Center" />
-              </StackPanel>
-            </Border>
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Text="{DynamicResource Lang.Remote.Title}" FontSize="18" FontWeight="SemiBold" />
-                <ToggleSwitch IsChecked="{Binding RemoteApiEnabled, Mode=TwoWay}"
-                              OnContent="{DynamicResource Lang.Remote.On}"
-                              OffContent="{DynamicResource Lang.Remote.Off}" />
-                <TextBlock Classes="caption"
-                           Text="{DynamicResource Lang.Remote.Description}"
-                           TextWrapping="Wrap" />
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="7">
-                  <TextBlock Text="{DynamicResource Lang.Remote.Status}" Classes="caption" />
-                  <TextBlock Grid.Column="1" Text="{Binding RemoteApiStatusText}" TextWrapping="Wrap" />
-                  <TextBlock Grid.Row="1" Text="{DynamicResource Lang.Remote.Port}" Classes="caption" VerticalAlignment="Center" />
-                  <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <TextBox Text="{Binding RemoteApiPortDraft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="5"
-                             Height="38"
-                             Padding="10,0"
-                             VerticalContentAlignment="Center" />
-                    <Button Grid.Column="1"
-                            Width="36"
-                            Height="38"
-                            Padding="0"
-                            VerticalAlignment="Center"
-                            HorizontalContentAlignment="Center"
-                            VerticalContentAlignment="Center"
-                            Command="{Binding ApplyRemoteApiPortCommand}"
-                            ToolTip.Tip="{DynamicResource Lang.Remote.SavePort}">
-                      <Viewbox Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Path Data="M4,3 H16 L20,7 V21 H4 Z M7,3 V9 H16 V3 M7,21 V14 H17 V21"
-                              Stroke="{DynamicResource TextPrimaryColor}"
-                              StrokeThickness="2"
-                              Fill="Transparent" />
-                      </Viewbox>
-                    </Button>
-                  </Grid>
-                  <TextBlock Grid.Row="2"
-                             Text="{DynamicResource Lang.Remote.Token}"
-                             Classes="caption"
-                             VerticalAlignment="Top"
-                             Margin="0,10,0,0" />
-                  <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                      <TextBox Text="{Binding RemoteApiTokenDraft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               MaxLength="64"
-                               PlaceholderText="{DynamicResource Lang.Remote.TokenWatermark}"
-                               FontFamily="Consolas,Menlo,Monospace"
-                               Height="38"
-                               Padding="10,0"
-                               VerticalAlignment="Center"
-                               VerticalContentAlignment="Center" />
-                      <Button Grid.Column="1"
-                              Width="36"
-                              Height="38"
-                              MinWidth="36"
-                              MinHeight="38"
-                              Padding="0"
-                              VerticalAlignment="Center"
-                              HorizontalContentAlignment="Center"
-                              VerticalContentAlignment="Center"
-                              Command="{Binding ApplyRemoteApiTokenCommand}"
-                              ToolTip.Tip="{DynamicResource Lang.Remote.SaveToken}">
-                        <Viewbox Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
-                          <Path Data="M4,3 H16 L20,7 V21 H4 Z M7,3 V9 H16 V3 M7,21 V14 H17 V21"
-                                Stroke="{DynamicResource TextPrimaryColor}"
-                                StrokeThickness="2"
-                                Fill="Transparent" />
-                        </Viewbox>
-                      </Button>
-                    </Grid>
-                    <TextBlock Classes="caption"
-                               Text="{DynamicResource Lang.Remote.TokenHint}"
-                               TextWrapping="Wrap" />
-                  </StackPanel>
-                </Grid>
-              </StackPanel>
-            </Border>
-
-            <Border Classes="card">
-              <StackPanel Spacing="10">
-                <TextBlock Text="{DynamicResource Lang.Settings.Language.Title}" FontSize="18" FontWeight="SemiBold" />
-                <TextBlock Classes="caption"
-                           Text="{DynamicResource Lang.Settings.Language.Description}"
-                           TextWrapping="Wrap" />
-                <TextBlock Text="{DynamicResource Lang.Settings.Language.Current}" FontWeight="Medium" />
-                <ComboBox ItemsSource="{Binding LanguageOptions}"
-                          SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}" />
-                <TextBlock Classes="caption"
-                           Text="{Binding LanguageDirectoryText}"
-                           TextWrapping="Wrap" />
-                <Button Classes="sectionAction"
-                        Content="{DynamicResource Lang.Settings.Language.Reload}"
-                        Command="{Binding ReloadLanguagesCommand}" />
-              </StackPanel>
-            </Border>
-
-          </StackPanel>
-        </ScrollViewer>
-
-        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="14">
-          <UniformGrid Columns="6">
-            <Border Classes="metricCard" Margin="0,0,7,0"><StackPanel><TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Responses}"/><TextBlock Classes="metric" Text="{Binding ResponseCount}" Foreground="#8B5CF6"/></StackPanel></Border>
-            <Border Classes="metricCard" Margin="0,0,7,0"><StackPanel><TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.TotalWorks}"/><TextBlock Classes="metric" Text="{Binding TotalWorkCountText}" Foreground="#EC4899"/></StackPanel></Border>
-            <Border Classes="metricCard" Margin="0,0,7,0"><StackPanel><TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Discovered}"/><TextBlock Classes="metric" Text="{Binding DiscoveredCount}" Foreground="#06B6D4"/></StackPanel></Border>
-            <Border Classes="metricCard" Margin="0,0,7,0"><StackPanel><TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Downloaded}"/><TextBlock Classes="metric" Text="{Binding DownloadedCount}" Foreground="#10B981"/></StackPanel></Border>
-            <Border Classes="metricCard" Margin="0,0,7,0"><StackPanel><TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Skipped}"/><TextBlock Classes="metric" Text="{Binding SkippedCount}" Foreground="#F59E0B"/></StackPanel></Border>
-            <Border Classes="metricCard"><StackPanel><TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Failed}"/><TextBlock Classes="metric" Text="{Binding FailedCount}" Foreground="#F43F5E"/></StackPanel></Border>
-          </UniformGrid>
-
-          <Border Grid.Row="1" Classes="card">
-            <Grid ColumnDefinitions="88,8,*" ColumnSpacing="12">
-              <Border Width="88"
-                      Height="88"
-                      CornerRadius="44"
-                      Background="#22FFFFFF"
-                      BorderBrush="#40FFFFFF"
-                      BorderThickness="1"
-                      ClipToBounds="True"
-                      VerticalAlignment="Center">
-                <Image Source="{Binding CurrentAuthorAvatarImage}"
-                       Stretch="UniformToFill" />
-              </Border>
-              <Border Grid.Column="1" Width="8" CornerRadius="3" Background="#A78BFA" />
-              <StackPanel Grid.Column="2" Spacing="5">
-                <TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.CurrentWork}" />
-                <TextBlock Text="{Binding CurrentWork}" FontWeight="Medium" TextWrapping="Wrap" />
-                <ProgressBar IsVisible="{Binding IsDownloadProgressVisible}"
-                             IsIndeterminate="{Binding IsDownloadProgressIndeterminate}"
-                             Minimum="0"
-                             Maximum="100"
-                             Value="{Binding DownloadProgressPercent}"
-                             Height="8"
-                             Margin="0,4,0,0" />
-                <TextBlock IsVisible="{Binding IsDownloadProgressVisible}"
-                           Classes="caption"
-                           Text="{Binding DownloadProgressText}"
-                           TextWrapping="Wrap" />
-                <TextBlock Classes="caption emojiText" Text="{Binding CurrentAuthorName}" />
-              </StackPanel>
-            </Grid>
-          </Border>
-
-          <Border Grid.Row="2" Classes="card">
-            <Grid RowDefinitions="Auto,*">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{DynamicResource Lang.Log.Title}" FontSize="18" FontWeight="SemiBold" />
-                <TextBlock Grid.Column="1"
-                           Classes="caption"
-                           Text="{DynamicResource Lang.Log.Hint}"
-                           VerticalAlignment="Center" />
-              </Grid>
-              <ScrollViewer x:Name="LogScrollViewer"
-                            Grid.Row="1"
-                            Margin="0,12,-18,0"
-                            HorizontalScrollBarVisibility="Disabled"
-                            VerticalScrollBarVisibility="Auto"
-                            IsScrollChainingEnabled="False"
-                            Background="Transparent">
-                <ItemsControl ItemsSource="{Binding Logs}" Margin="0,0,18,0">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:CompileBindings="False">
-                      <TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" Margin="8,5" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
-            </Grid>
-          </Border>
-        </Grid>
-      </Grid>
-
-      <!-- 下载历史属于主布局右侧列，不悬浮；显示后左侧统计与日志自动收缩。 -->
-      <Border x:Name="HistoryPanel" Grid.Column="1"
-              Width="390"
-              Margin="0,0,8,0"
-              Classes="card"
-              IsVisible="{Binding IsHistoryVisible}">
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
-          <StackPanel Margin="0,0,170,0">
-            <TextBlock Text="{DynamicResource Lang.History.Title}" FontSize="19" FontWeight="SemiBold" />
-            <TextBlock Classes="caption" Text="{DynamicResource Lang.History.Hint}" Margin="0,3,0,0" />
-          </StackPanel>
-
-          <TextBox Grid.Row="2"
-                   Height="40"
-                   Margin="0,0,0,10"
-                   Padding="12,0"
-                   VerticalContentAlignment="Center"
-                   Text="{Binding HistorySearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                   PlaceholderText="{Binding HistorySearchPlaceholderText}" />
-
-          <StackPanel x:Name="HistoryGridSizeControls"
-                      Grid.Row="3"
+          <StackPanel Grid.Column="2"
                       Orientation="Horizontal"
-                      Spacing="6"
-                      Margin="0,0,0,10"
-                      HorizontalAlignment="Right"
-                      IsVisible="False">
-            <TextBlock Classes="caption"
-                       Text="{DynamicResource Lang.History.CardSize}"
-                       Margin="0,0,3,0"
-                       VerticalAlignment="Center" />
-            <ToggleButton x:Name="HistoryGridSmallButton" Classes="historyGridSize"
-                          Content="{DynamicResource Lang.History.CardSmall}"
-                          Click="HistoryGridSmallButton_Click" />
-            <ToggleButton x:Name="HistoryGridMediumButton" Classes="historyGridSize"
-                          Content="{DynamicResource Lang.History.CardMedium}"
-                          Click="HistoryGridMediumButton_Click" />
-            <ToggleButton x:Name="HistoryGridLargeButton" Classes="historyGridSize"
-                          Content="{DynamicResource Lang.History.CardLarge}"
-                          Click="HistoryGridLargeButton_Click" />
+                      Spacing="0"
+                      Margin="0"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Top">
+            <Button x:Name="FloatingLogoButton"
+                    Classes="windowButton"
+                    Click="FloatingLogoButton_Click"
+                    ToolTip.Tip="{DynamicResource Lang.FloatingLogo.Toggle}">
+              <Image Source="avares://HelloCrab.Core/Assets/app-icon.png"
+                     Width="18" Height="18" Stretch="Uniform" />
+            </Button>
+            <Button Classes="windowButton"
+                    Command="{Binding ToggleThemeCommand}"
+                    ToolTip.Tip="{Binding ThemeButtonText}">
+              <TextBlock Text="{Binding ThemeIcon}"
+                         FontSize="17"
+                         FontWeight="SemiBold"
+                         Foreground="White"
+                         HorizontalAlignment="Center"
+                          VerticalAlignment="Center" />
+            </Button>
+            <Button Classes="windowButton"
+                    Command="{Binding ToggleHistoryCommand}"
+                    ToolTip.Tip="{Binding HistoryButtonText}">
+              <Grid Width="16" Height="16">
+                <Border BorderBrush="White"
+                        BorderThickness="1.5"
+                        CornerRadius="2" />
+                <Border Width="1.5"
+                        Height="11"
+                        Margin="0,0,3,0"
+                        Background="White"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="windowButton" Click="MinimizeButton_Click" ToolTip.Tip="{DynamicResource Lang.Window.Minimize}">
+              <Viewbox Width="14" Height="14" Stretch="Uniform">
+                <Path Data="M 1,7 L 13,7"
+                      Stroke="White"
+                      StrokeThickness="1.5"
+                      StrokeLineCap="Round" />
+              </Viewbox>
+            </Button>
+            <Button Classes="windowButton" Click="MaximizeButton_Click" ToolTip.Tip="{DynamicResource Lang.Window.Maximize}">
+              <Viewbox Width="14" Height="14" Stretch="Uniform">
+                <Rectangle Width="10"
+                           Height="10"
+                           Stroke="White"
+                           StrokeThickness="1"
+                           Fill="Transparent" />
+              </Viewbox>
+            </Button>
+            <Button Classes="windowButton closeButton" Click="CloseButton_Click" ToolTip.Tip="{DynamicResource Lang.Window.Close}">
+              <Viewbox Width="14" Height="14" Stretch="Uniform">
+                <Path Data="M 2,2 L 12,12 M 12,2 L 2,12"
+                      Stroke="White"
+                      StrokeThickness="1.5"
+                      StrokeLineCap="Round" />
+              </Viewbox>
+            </Button>
           </StackPanel>
+        </Grid>
 
-          <ListBox x:Name="HistoryList"
-                   Grid.Row="4"
-                   Margin="0,0,-18,0"
-                   Classes="historyList"
-                   ItemsSource="{Binding HistoryItemsSource}"
-                   Background="Transparent"
-                   BorderThickness="0"
-                   SelectionMode="Single"
-                   SizeChanged="HistoryList_SizeChanged"
-                   ScrollViewer.VerticalScrollBarVisibility="Auto">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:CompileBindings="False">
-                <Border Classes="historyItem"
-                        Background="{DynamicResource HistoryItemColor}"
-                        BorderThickness="0"
-                        PointerPressed="HistoryItem_PointerPressed">
-                  <Border.ContextMenu>
-                    <ContextMenu Opened="HistoryContextMenu_Opened">
-                      <MenuItem Classes="historyMenuHome" Header="{DynamicResource Lang.History.OpenHome}" Tag="{Binding}" Click="HistoryOpenHome_Click" />
-                      <MenuItem Classes="historyMenuCopy" Header="{DynamicResource Lang.History.CopyAuthorUrl}" Tag="{Binding}" Click="HistoryCopyAuthorUrl_Click" />
-                      <MenuItem Classes="historyMenuFolder" Header="{DynamicResource Lang.History.OpenFolder}" Tag="{Binding}" Click="HistoryOpenFolder_Click" />
-                      <MenuItem Classes="historyMenuRename" Header="{DynamicResource Lang.History.Rename}" Tag="{Binding}" Click="HistoryRename_Click" />
-                      <MenuItem Classes="historyMenuRecollect" Header="{DynamicResource Lang.History.Recollect}" Tag="{Binding}" Click="HistoryRecollect_Click" />
-                      <Separator />
-                      <MenuItem Classes="historyMenuTop" Header="{DynamicResource Lang.History.MoveToTop}" Tag="{Binding}" Click="HistoryMoveToTop_Click" />
-                      <MenuItem Classes="historyMenuBottom" Header="{DynamicResource Lang.History.MoveToBottom}" Tag="{Binding}" Click="HistoryMoveToBottom_Click" />
-                      <Separator />
-                      <MenuItem Classes="historyMenuRemove" Header="{DynamicResource Lang.History.Remove}" Tag="{Binding}" Click="HistoryRemove_Click" />
-                    </ContextMenu>
-                  </Border.ContextMenu>
-
-                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
-                    <Border Classes="historyAvatar"
-                            ClipToBounds="True"
-                            Background="#24FFFFFF"
-                            VerticalAlignment="Center">
-                      <Grid>
-                        <Image Source="avares://HelloCrab.Core/Assets/app-icon.png"
-                               Margin="8"
-                               Opacity="0.82"
-                               Stretch="Uniform"
-                               IsHitTestVisible="False" />
-                        <Image Source="{Binding AvatarImage}" Stretch="UniformToFill" />
-                      </Grid>
-                    </Border>
-
-                    <StackPanel Grid.Column="1" Classes="historyTextStack" VerticalAlignment="Center">
-                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="7">
-                        <TextBlock Text="{Binding UserName}"
-                                   Classes="emojiText historyName"
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis" />
-                        <Border Grid.Column="1"
-                                Classes="historyPlatformBadge"
-                                Padding="7,2"
-                                CornerRadius="8"
-                                Background="#267C3AED"
-                                BorderBrush="#557C3AED"
-                                BorderThickness="1"
-                                VerticalAlignment="Center">
-                          <StackPanel Orientation="Horizontal"
-                                      Spacing="4"
-                                      VerticalAlignment="Center">
-                            <Image Source="{Binding PlatformIcon}"
-                                   Width="14"
-                                   Height="14"
-                                   Stretch="Uniform"
-                                   IsHitTestVisible="False" />
-                            <TextBlock Text="{Binding PlatformDisplayText}"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextPrimaryColor}"
+        <Grid x:Name="ContentGrid" Grid.Row="1"
+              Margin="20,14,8,20"
+              ColumnDefinitions="*,Auto">
+          <!-- 主内容参与布局；历史显示时此区域自动收缩。 -->
+          <Grid x:Name="MainWorkspace" Grid.Column="0"
+                Margin="0,0,8,0"
+                ColumnDefinitions="430,*"
+                ColumnSpacing="16">
+            <ScrollViewer x:Name="SettingsSidebar"
+                          Grid.Column="0"
+                          VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="14">
+                <Border Classes="card">
+                  <StackPanel Spacing="11">
+                    <TextBlock Text="{DynamicResource Lang.Browser.Title}" FontSize="18" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{DynamicResource Lang.Browser.Headless}" FontWeight="Medium" />
+                        <TextBlock Classes="caption"
+                                   Text="{DynamicResource Lang.Browser.HeadlessDescription}"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+                      <ToggleSwitch Grid.Column="1"
+                                    IsChecked="{Binding IsHeadlessMode, Mode=TwoWay}"
+                                    IsEnabled="{Binding CanChangeBrowserMode}"
+                                    OnContent="{DynamicResource Lang.Common.Enabled}"
+                                    OffContent="{DynamicResource Lang.Common.Disabled}"
+                                    VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Classes="caption"
+                               Text="{Binding BrowserModeStatusText}"
+                               TextWrapping="Wrap" />
+                    <ComboBox ItemsSource="{Binding Platforms}"
+                              SelectedItem="{Binding SelectedPlatform}"
+                              MinHeight="42">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:PlatformOption">
+                          <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Border Width="22"
+                                    Height="22"
+                                    CornerRadius="11"
+                                    Background="#14FFFFFF"
+                                    ClipToBounds="True"
+                                    VerticalAlignment="Center">
+                              <Image Source="{Binding Icon}"
+                                     Width="22"
+                                     Height="22"
+                                     Stretch="UniformToFill" />
+                            </Border>
+                            <TextBlock Text="{Binding DisplayName}"
                                        VerticalAlignment="Center" />
                           </StackPanel>
-                        </Border>
-                      </Grid>
-                      <TextBlock Classes="caption historyDetail" Text="{Binding UidText}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Classes="caption historyDetail" Text="{Binding ItemsSummary}" />
-                      <TextBlock Classes="caption historyDetail" Text="{Binding UpdatedAtText}" />
-                      <TextBlock Classes="caption historyLargeDetail"
-                                 Text="{Binding OriginalUrl}"
-                                 TextTrimming="CharacterEllipsis" />
-                      <TextBlock Classes="caption historyLargeDetail"
-                                 Text="{Binding FolderPath}"
-                                 TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                      <Button Classes="sectionAction" Content="{Binding InstallChromiumButtonText}" Command="{Binding InstallChromiumCommand}" />
+                      <Button Grid.Column="1"
+                              Content="{Binding OpenBrowserButtonText}"
+                              Classes="coral sectionAction"
+                              Command="{Binding OpenBrowserCommand}" />
+                    </Grid>
+                    <TextBlock Classes="caption"
+                               Text="{DynamicResource Lang.Browser.ChromiumPathHint}"
+                               TextWrapping="Wrap" />
+                    <StackPanel IsVisible="{Binding IsChromiumInstallProgressVisible}"
+                                Spacing="4">
+                      <ProgressBar Minimum="0"
+                                   Maximum="100"
+                                   Height="8"
+                                   IsIndeterminate="{Binding IsChromiumInstallProgressIndeterminate}"
+                                   Value="{Binding ChromiumInstallProgressPercent}" />
+                      <TextBlock Classes="caption"
+                                 Text="{Binding ChromiumInstallProgressText}"
+                                 TextWrapping="Wrap" />
                     </StackPanel>
-
-                    <TextBlock Grid.Column="2"
-                               Classes="historyDragHandle"
-                               Text="⋮⋮"
-                               FontSize="17"
-                               Foreground="{DynamicResource TextSecondaryColor}"
-                               VerticalAlignment="Center"
-                               ToolTip.Tip="{DynamicResource Lang.History.Drag}" />
-                  </Grid>
+                    <TextBlock Classes="caption" Text="{DynamicResource Lang.Browser.CurrentUrl}" />
+                    <TextBox Text="{Binding CurrentUrl, Mode=TwoWay}"
+                             IsReadOnly="{Binding IsCurrentUrlReadOnly}"
+                             PlaceholderText="{DynamicResource Lang.Browser.UrlWatermark}"
+                             TextWrapping="Wrap"
+                             Height="54"
+                             MinHeight="54"
+                             MaxHeight="54" />
+                  </StackPanel>
                 </Border>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-          <Button x:Name="HistoryGridToggleButton"
-                  Grid.Row="0"
-                  Width="38"
-                  Height="38"
-                  Padding="0"
-                  Margin="0,-5,0,0"
-                  Background="Transparent"
-                  BorderThickness="0"
-                  HorizontalAlignment="Right"
-                  VerticalAlignment="Top"
-                  Click="HistoryGridToggleButton_Click">
-            <Viewbox Width="18" Height="18">
-              <Path x:Name="HistoryGridTogglePath"
-                    Data="M7,2 L2,2 L2,7 M11,2 L16,2 L16,7 M2,11 L2,16 L7,16 M16,11 L16,16 L11,16"
-                    Stroke="{DynamicResource TextSecondaryColor}"
-                    StrokeThickness="2"
-                    StrokeLineCap="Square"
-                    StrokeJoin="Miter"
-                    Fill="Transparent" />
-            </Viewbox>
-          </Button>
+
+                <Border Classes="card">
+                  <StackPanel Spacing="11">
+                    <TextBlock Text="{DynamicResource Lang.Capture.Title}" FontSize="18" FontWeight="SemiBold" />
+                    <CheckBox Content="{DynamicResource Lang.Capture.StopOnDuplicate}" IsChecked="{Binding StopOnDuplicateThreshold}" />
+                    <Grid ColumnDefinitions="*,126" ColumnSpacing="12">
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Lang.Capture.DuplicateThreshold}" FontWeight="Medium" />
+                        <TextBlock Classes="caption" Text="{DynamicResource Lang.Capture.DuplicateThresholdHint}" />
+                      </StackPanel>
+                      <Grid Grid.Column="1"
+                            Height="42"
+                            ClipToBounds="False">
+                        <NumericUpDown Classes="thresholdNumeric"
+                                       Value="{Binding DuplicateStopThreshold}"
+                                       Minimum="1"
+                                       Maximum="10000"
+                                       Increment="1"
+                                       IsEnabled="{Binding StopOnDuplicateThreshold}" />
+                        <!-- 覆盖层只负责绘制完整外框，避免 Fluent 模板中的 TextBox 负 Margin 吃掉右侧边框。 -->
+                        <Border IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource BorderColor}"
+                                BorderThickness="1"
+                                CornerRadius="5" />
+                      </Grid>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,126" ColumnSpacing="12">
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Lang.Capture.PageDelay}"
+                                   FontWeight="Medium" />
+                        <TextBlock Classes="caption"
+                                   Text="{DynamicResource Lang.Capture.PageDelayHint}"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Grid Grid.Column="1"
+                            Height="42"
+                            ClipToBounds="False">
+                        <NumericUpDown Classes="thresholdNumeric"
+                                       Value="{Binding PageDelaySeconds}"
+                                       Minimum="2"
+                                       Increment="1" />
+                        <Border IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource BorderColor}"
+                                BorderThickness="1"
+                                CornerRadius="5" />
+                      </Grid>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                      <Button Content="{DynamicResource Lang.Capture.Start}"
+                              Classes="coral sectionAction"
+                              Command="{Binding StartCaptureCommand}" />
+                      <Button Grid.Column="1"
+                              Classes="sectionAction"
+                              Content="{DynamicResource Lang.Capture.Stop}"
+                              IsEnabled="{Binding CanStopCurrentTask}"
+                              Click="StopCaptureButton_Click" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                  <StackPanel Spacing="11">
+                    <TextBlock Text="{DynamicResource Lang.Download.Title}" FontSize="18" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="*,42" ColumnSpacing="8">
+                      <TextBox Text="{Binding DownloadRoot}"
+                               PlaceholderText="{DynamicResource Lang.Download.RootWatermark}"
+                               VerticalContentAlignment="Center" />
+                      <Button Grid.Column="1"
+                              Width="42"
+                              Height="42"
+                              Padding="0"
+                              Content="..."
+                              FontSize="18"
+                              HorizontalContentAlignment="Center"
+                              VerticalContentAlignment="Center"
+                              HorizontalAlignment="Right"
+                              Click="SelectFolder_Click"
+                              ToolTip.Tip="{DynamicResource Lang.Download.SelectFolder}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,126,Auto" ColumnSpacing="8">
+                      <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Lang.Download.SpeedLimit}"
+                                   FontWeight="Medium" />
+                        <TextBlock Classes="caption"
+                                   Text="{DynamicResource Lang.Download.SpeedLimitDescription}"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Grid Grid.Column="1"
+                            Height="42"
+                            VerticalAlignment="Center"
+                            ClipToBounds="False">
+                        <NumericUpDown Classes="thresholdNumeric"
+                                       Value="{Binding DownloadSpeedLimitMBps}"
+                                       Minimum="0"
+                                       Maximum="10000"
+                                       Increment="0.5"
+                                       FormatString="0.##" />
+                        <Border IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource BorderColor}"
+                                BorderThickness="1"
+                                CornerRadius="5" />
+                      </Grid>
+                      <TextBlock Grid.Column="2"
+                                 Text="MB/s"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+                    <Border Height="1"
+                            Margin="0,4,0,2"
+                            Background="{DynamicResource SettingsDividerColor}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <StackPanel Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Lang.Download.ImageCache}" FontWeight="Medium" />
+                        <TextBlock Classes="caption"
+                                   Text="{Binding ImageCachePathText}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Classes="caption"
+                                   Text="{DynamicResource Lang.Download.ImageCacheDescription}"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Button Grid.Column="1"
+                              Classes="sectionAction"
+                              MinWidth="140"
+                              Content="{Binding ClearImageCacheButtonText}"
+                              Command="{Binding ClearImageCacheCommand}" />
+                    </Grid>
+                    <Border Height="1"
+                            Margin="0,4,0,2"
+                            Background="{DynamicResource SettingsDividerColor}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                      <CheckBox Content="{DynamicResource Lang.Download.DateTimeOnlyFileName}"
+                                IsChecked="{Binding DateTimeOnlyFileName}"
+                                VerticalAlignment="Center" />
+                      <CheckBox Grid.Column="1"
+                                Content="{DynamicResource Lang.Download.IncludeWorkId}"
+                                IsChecked="{Binding IncludeWorkId}"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                      <CheckBox Content="{DynamicResource Lang.Download.Video}"
+                                IsChecked="{Binding DownloadVideo}"
+                                VerticalAlignment="Center" />
+                      <CheckBox Grid.Column="1"
+                                Content="{DynamicResource Lang.Download.Image}"
+                                IsChecked="{Binding DownloadImage}"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                      <CheckBox Content="{DynamicResource Lang.Download.LivePhoto}"
+                                IsChecked="{Binding DownloadLivePhoto}"
+                                VerticalAlignment="Center" />
+                      <CheckBox Grid.Column="1"
+                                Content="{DynamicResource Lang.Download.Cover}"
+                                IsChecked="{Binding DownloadCover}"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                      <CheckBox Content="{DynamicResource Lang.Download.Music}"
+                                IsChecked="{Binding DownloadMusic}"
+                                VerticalAlignment="Center" />
+                      <CheckBox Grid.Column="1"
+                                Content="{DynamicResource Lang.Download.UpdateAuthorNickname}"
+                                IsChecked="{Binding UpdateAuthorNickname}"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Border Height="1"
+                            Margin="0,4,0,2"
+                            Background="{DynamicResource SettingsDividerColor}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ScheduledDownloadStatusText}"
+                                   FontWeight="Medium"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Classes="caption"
+                                   Text="{DynamicResource Lang.Schedule.Description}"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Button Grid.Column="1"
+                              Classes="sectionAction"
+                              MinWidth="120"
+                              Content="{DynamicResource Lang.Schedule.Button}"
+                              Command="{Binding OpenScheduledDownloadEditorCommand}"
+                              VerticalAlignment="Center" />
+                    </Grid>
+                    <Border Height="1"
+                            Margin="0,4,0,2"
+                            Background="{DynamicResource SettingsDividerColor}" />
+                    <CheckBox Content="{DynamicResource Lang.Download.CheckAudio}"
+                              IsChecked="{Binding CheckVideoAudio}" />
+                    <TextBlock Classes="caption"
+                               Text="{DynamicResource Lang.Download.CheckAudioDescription}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Classes="caption"
+                               Foreground="#F59E0B"
+                               Text="{DynamicResource Lang.Download.CheckAudioImpact}"
+                               TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <Grid ColumnDefinitions="Auto,*"
+                              IsVisible="{Binding IsFfmpegAvailable}">
+                          <TextBlock Classes="caption"
+                                     Text="{DynamicResource Lang.Download.FfmpegAvailableLabel}" />
+                          <TextBlock Grid.Column="1"
+                                     Classes="caption"
+                                     Text="{Binding FfmpegDirectory}"
+                                     TextWrapping="Wrap" />
+                        </Grid>
+                        <TextBlock Classes="caption"
+                                   IsVisible="{Binding IsFfmpegMissing}"
+                                   Text="{DynamicResource Lang.Download.FfmpegNotFound}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Classes="caption"
+                                   IsVisible="{Binding IsFfmpegUnsupported}"
+                                   Text="{DynamicResource Lang.Download.FfmpegUnsupported}"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Button Grid.Column="1"
+                              Classes="sectionAction"
+                              MinWidth="145"
+                              Content="{Binding InstallFfmpegButtonText}"
+                              Command="{Binding InstallFfmpegCommand}"
+                              IsVisible="{Binding IsFfmpegAutoInstallSupported}" />
+                    </Grid>
+                    <StackPanel IsVisible="{Binding IsFfmpegInstallProgressVisible}"
+                                Spacing="4">
+                      <ProgressBar Minimum="0"
+                                   Maximum="100"
+                                   Height="8"
+                                   IsIndeterminate="{Binding IsFfmpegInstallProgressIndeterminate}"
+                                   Value="{Binding FfmpegInstallProgressPercent}" />
+                      <TextBlock Classes="caption"
+                                 Text="{Binding FfmpegInstallProgressText}"
+                                 TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Classes="caption"
+                               IsVisible="{Binding IsFfmpegAutoInstallSupported}"
+                               Text="{DynamicResource Lang.Download.FfmpegDescription}"
+                               TextWrapping="Wrap" />
+                    <Border Height="1"
+                            Margin="0,4,0,2"
+                            Background="{DynamicResource SettingsDividerColor}" />
+                    <CheckBox Content="{DynamicResource Lang.Download.PersonDetection}"
+                              IsChecked="{Binding EnablePersonDetection}" />
+                    <Grid ColumnDefinitions="Auto,*,54"
+                          ColumnSpacing="10"
+                          IsEnabled="{Binding EnablePersonDetection}"
+                          MinHeight="36">
+                      <TextBlock Text="{DynamicResource Lang.Download.PersonDetectionConfidence}"
+                                 VerticalAlignment="Center" />
+                      <Slider Grid.Column="1"
+                              Minimum="0.10"
+                              Maximum="0.95"
+                              SmallChange="0.05"
+                              LargeChange="0.10"
+                              TickFrequency="0.05"
+                              IsSnapToTickEnabled="True"
+                              Value="{Binding PersonDetectionConfidence, Mode=TwoWay}"
+                              VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2"
+                                 Text="{Binding PersonDetectionConfidenceText}"
+                                 FontWeight="SemiBold"
+                                 HorizontalAlignment="Right"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Classes="caption"
+                               Text="{DynamicResource Lang.Download.PersonDetectionConfidenceDescription}"
+                               TextWrapping="Wrap" />
+                    <StackPanel Spacing="2">
+                      <Grid ColumnDefinitions="Auto,*"
+                            IsVisible="{Binding IsPersonDetectionModelFound}">
+                        <TextBlock Classes="caption"
+                                   FontWeight="Medium"
+                                   Text="{DynamicResource Lang.Download.PersonDetectionModelFoundLabel}" />
+                        <TextBlock Grid.Column="1"
+                                   Classes="caption"
+                                   FontWeight="Medium"
+                                   Text="{Binding PersonDetectionModelName}"
+                                   TextWrapping="Wrap" />
+                      </Grid>
+                      <Grid ColumnDefinitions="Auto,*"
+                            IsVisible="{Binding IsPersonDetectionModelFound}">
+                        <TextBlock Classes="caption"
+                                   Text="{DynamicResource Lang.Download.PersonDetectionModelLocationLabel}" />
+                        <TextBlock Grid.Column="1"
+                                   Classes="caption"
+                                   Text="{Binding PersonDetectionModelPath}"
+                                   TextWrapping="Wrap" />
+                      </Grid>
+                      <TextBlock Classes="caption"
+                                 FontWeight="Medium"
+                                 IsVisible="{Binding IsPersonDetectionModelMissing}"
+                                 Text="{DynamicResource Lang.Download.PersonDetectionModelMissing}"
+                                 TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Classes="caption"
+                               Text="{DynamicResource Lang.Download.PersonDetectionDescription}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Classes="caption"
+                               Foreground="#F59E0B"
+                               Text="{DynamicResource Lang.Download.PersonDetectionImpact}"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="{DynamicResource Lang.PushPlus.Title}" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Classes="caption"
+                               Text="{DynamicResource Lang.PushPlus.Description}"
+                               TextWrapping="Wrap" />
+                    <TextBox Text="{Binding PushPlusToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             PlaceholderText="{DynamicResource Lang.PushPlus.Watermark}"
+                             MaxLength="256"
+                             MinHeight="42"
+                             VerticalContentAlignment="Center" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="card">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="{DynamicResource Lang.Remote.Title}" FontSize="18" FontWeight="SemiBold" />
+                    <ToggleSwitch IsChecked="{Binding RemoteApiEnabled, Mode=TwoWay}"
+                                  OnContent="{DynamicResource Lang.Remote.On}"
+                                  OffContent="{DynamicResource Lang.Remote.Off}" />
+                    <TextBlock Classes="caption"
+                               Text="{DynamicResource Lang.Remote.Description}"
+                               TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="7">
+                      <TextBlock Text="{DynamicResource Lang.Remote.Status}" Classes="caption" />
+                      <TextBlock Grid.Column="1" Text="{Binding RemoteApiStatusText}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Row="1" Text="{DynamicResource Lang.Remote.Port}" Classes="caption" VerticalAlignment="Center" />
+                      <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox Text="{Binding RemoteApiPortDraft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="5"
+                                 Height="38"
+                                 Padding="10,0"
+                                 VerticalContentAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Width="36"
+                                Height="38"
+                                Padding="0"
+                                VerticalAlignment="Center"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Command="{Binding ApplyRemoteApiPortCommand}"
+                                ToolTip.Tip="{DynamicResource Lang.Remote.SavePort}">
+                          <Viewbox Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M4,3 H16 L20,7 V21 H4 Z M7,3 V9 H16 V3 M7,21 V14 H17 V21"
+                                  Stroke="{DynamicResource TextPrimaryColor}"
+                                  StrokeThickness="2"
+                                  Fill="Transparent" />
+                          </Viewbox>
+                        </Button>
+                      </Grid>
+                      <TextBlock Grid.Row="2"
+                                 Text="{DynamicResource Lang.Remote.Token}"
+                                 Classes="caption"
+                                 VerticalAlignment="Top"
+                                 Margin="0,10,0,0" />
+                      <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <TextBox Text="{Binding RemoteApiTokenDraft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                   MaxLength="64"
+                                   PlaceholderText="{DynamicResource Lang.Remote.TokenWatermark}"
+                                   FontFamily="Consolas,Menlo,Monospace"
+                                   Height="38"
+                                   Padding="10,0"
+                                   VerticalAlignment="Center"
+                                   VerticalContentAlignment="Center" />
+                          <Button Grid.Column="1"
+                                  Width="36"
+                                  Height="38"
+                                  MinWidth="36"
+                                  MinHeight="38"
+                                  Padding="0"
+                                  VerticalAlignment="Center"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center"
+                                  Command="{Binding ApplyRemoteApiTokenCommand}"
+                                  ToolTip.Tip="{DynamicResource Lang.Remote.SaveToken}">
+                            <Viewbox Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                              <Path Data="M4,3 H16 L20,7 V21 H4 Z M7,3 V9 H16 V3 M7,21 V14 H17 V21"
+                                    Stroke="{DynamicResource TextPrimaryColor}"
+                                    StrokeThickness="2"
+                                    Fill="Transparent" />
+                            </Viewbox>
+                          </Button>
+                        </Grid>
+                        <TextBlock Classes="caption"
+                                   Text="{DynamicResource Lang.Remote.TokenHint}"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="{DynamicResource Lang.Settings.Language.Title}" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Classes="caption"
+                               Text="{DynamicResource Lang.Settings.Language.Description}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource Lang.Settings.Language.Current}" FontWeight="Medium" />
+                    <ComboBox ItemsSource="{Binding LanguageOptions}"
+                              SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}" />
+                    <TextBlock Classes="caption"
+                               Text="{Binding LanguageDirectoryText}"
+                               TextWrapping="Wrap" />
+                    <Button Classes="sectionAction"
+                            Content="{DynamicResource Lang.Settings.Language.Reload}"
+                            Command="{Binding ReloadLanguagesCommand}" />
+                  </StackPanel>
+                </Border>
+
+              </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="14">
+              <UniformGrid Columns="6">
+                <Border Classes="metricCard" Margin="0,0,7,0">
+                  <StackPanel>
+                    <TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Responses}"/>
+                    <TextBlock Classes="metric" Text="{Binding ResponseCount}" Foreground="#8B5CF6"/>
+                  </StackPanel>
+                </Border>
+                <Border Classes="metricCard" Margin="0,0,7,0">
+                  <StackPanel>
+                    <TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.TotalWorks}"/>
+                    <TextBlock Classes="metric" Text="{Binding TotalWorkCountText}" Foreground="#EC4899"/>
+                  </StackPanel>
+                </Border>
+                <Border Classes="metricCard" Margin="0,0,7,0">
+                  <StackPanel>
+                    <TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Discovered}"/>
+                    <TextBlock Classes="metric" Text="{Binding DiscoveredCount}" Foreground="#06B6D4"/>
+                  </StackPanel>
+                </Border>
+                <Border Classes="metricCard" Margin="0,0,7,0">
+                  <StackPanel>
+                    <TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Downloaded}"/>
+                    <TextBlock Classes="metric" Text="{Binding DownloadedCount}" Foreground="#10B981"/>
+                  </StackPanel>
+                </Border>
+                <Border Classes="metricCard" Margin="0,0,7,0">
+                  <StackPanel>
+                    <TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Skipped}"/>
+                    <TextBlock Classes="metric" Text="{Binding SkippedCount}" Foreground="#F59E0B"/>
+                  </StackPanel>
+                </Border>
+                <Border Classes="metricCard">
+                  <StackPanel>
+                    <TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.Failed}"/>
+                    <TextBlock Classes="metric" Text="{Binding FailedCount}" Foreground="#F43F5E"/>
+                  </StackPanel>
+                </Border>
+              </UniformGrid>
+
+              <Border Grid.Row="1"
+                      Classes="card"
+                      Height="156"
+                      MinHeight="156"
+                      MaxHeight="156"
+                      ClipToBounds="True">
+                <Grid ColumnDefinitions="88,8,*" ColumnSpacing="12">
+                  <StackPanel Spacing="5" VerticalAlignment="Center">
+                    <Border Width="88"
+                            Height="88"
+                            CornerRadius="44"
+                            Background="#22FFFFFF"
+                            BorderBrush="#40FFFFFF"
+                            BorderThickness="1"
+                            ClipToBounds="True"
+                            VerticalAlignment="Center">
+                      <Image Source="{Binding CurrentAuthorAvatarImage}"
+                             Stretch="UniformToFill" />
+                    </Border>
+                    <TextBlock Classes="emojiText"
+                               Text="{Binding CurrentAuthorName}"
+                               ToolTip.Tip="{Binding CurrentAuthorName}"
+                               TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               MaxLines="1"
+                               FontWeight="SemiBold" />
+                  </StackPanel>
+                  <Border Grid.Column="1" Width="8" CornerRadius="3" Background="#A78BFA" />
+                  <ScrollViewer Grid.Column="2"
+                                HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto"
+                                IsScrollChainingEnabled="False">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="caption" Text="{DynamicResource Lang.Metrics.CurrentWork}" />
+                      <TextBlock Text="{Binding CurrentWork}" FontWeight="Medium" TextWrapping="Wrap" />
+                      <ProgressBar IsVisible="{Binding IsDownloadProgressVisible}"
+                                   IsIndeterminate="{Binding IsDownloadProgressIndeterminate}"
+                                   Minimum="0"
+                                   Maximum="100"
+                                   Value="{Binding DownloadProgressPercent}"
+                                   Height="8"
+                                   Margin="0,4,0,0" />
+                      <TextBlock IsVisible="{Binding IsDownloadProgressVisible}"
+                                 Classes="caption"
+                                 Text="{Binding DownloadProgressText}"
+                                 TextWrapping="Wrap" />
+                    </StackPanel>
+                  </ScrollViewer>
+                </Grid>
+              </Border>
+
+              <Border Grid.Row="2" Classes="card">
+                <Grid RowDefinitions="Auto,*">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{DynamicResource Lang.Log.Title}" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1"
+                               Classes="caption"
+                               Text="{DynamicResource Lang.Log.Hint}"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                  <ScrollViewer x:Name="LogScrollViewer"
+                                Grid.Row="1"
+                                Margin="0,12,-18,0"
+                                HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto"
+                                IsScrollChainingEnabled="False"
+                                Background="Transparent">
+                    <ItemsControl ItemsSource="{Binding Logs}" Margin="0,0,18,0">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:CompileBindings="False">
+                          <TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" Margin="8,5" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </Grid>
+              </Border>
+            </Grid>
+          </Grid>
+
+          <!-- 下载历史属于主布局右侧列，不悬浮；显示后左侧统计与日志自动收缩。 -->
+          <Border x:Name="HistoryPanel" Grid.Column="1"
+                  Width="390"
+                  Margin="0,0,8,0"
+                  Classes="card"
+                  IsVisible="{Binding IsHistoryVisible}">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+              <StackPanel Margin="0,0,170,0">
+                <TextBlock Text="{DynamicResource Lang.History.Title}" FontSize="19" FontWeight="SemiBold" />
+                <TextBlock Classes="caption" Text="{DynamicResource Lang.History.Hint}" Margin="0,3,0,0" />
+              </StackPanel>
+
+              <TextBox Grid.Row="2"
+                       Height="40"
+                       Margin="0,0,0,10"
+                       Padding="12,0"
+                       VerticalContentAlignment="Center"
+                       Text="{Binding HistorySearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       PlaceholderText="{Binding HistorySearchPlaceholderText}" />
+
+              <StackPanel x:Name="HistoryGridSizeControls"
+                          Grid.Row="3"
+                          Orientation="Horizontal"
+                          Spacing="6"
+                          Margin="0,0,0,10"
+                          HorizontalAlignment="Right"
+                          IsVisible="False">
+                <TextBlock Classes="caption"
+                           Text="{DynamicResource Lang.History.CardSize}"
+                           Margin="0,0,3,0"
+                           VerticalAlignment="Center" />
+                <ToggleButton x:Name="HistoryGridSmallButton" Classes="historyGridSize"
+                              Content="{DynamicResource Lang.History.CardSmall}"
+                              Click="HistoryGridSmallButton_Click" />
+                <ToggleButton x:Name="HistoryGridMediumButton" Classes="historyGridSize"
+                              Content="{DynamicResource Lang.History.CardMedium}"
+                              Click="HistoryGridMediumButton_Click" />
+                <ToggleButton x:Name="HistoryGridLargeButton" Classes="historyGridSize"
+                              Content="{DynamicResource Lang.History.CardLarge}"
+                              Click="HistoryGridLargeButton_Click" />
+              </StackPanel>
+
+              <ListBox x:Name="HistoryList"
+                       Grid.Row="4"
+                       Margin="0,0,-18,0"
+                       Classes="historyList"
+                       ItemsSource="{Binding HistoryItemsSource}"
+                       Background="Transparent"
+                       BorderThickness="0"
+                       SelectionMode="Single"
+                       SizeChanged="HistoryList_SizeChanged"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:CompileBindings="False">
+                    <Border Classes="historyItem"
+                            Background="{DynamicResource HistoryItemColor}"
+                            BorderThickness="0"
+                            PointerPressed="HistoryItem_PointerPressed">
+                      <Border.ContextMenu>
+                        <ContextMenu Opened="HistoryContextMenu_Opened">
+                          <MenuItem Classes="historyMenuHome" Header="{DynamicResource Lang.History.OpenHome}" Tag="{Binding}" Click="HistoryOpenHome_Click" />
+                          <MenuItem Classes="historyMenuCopy" Header="{DynamicResource Lang.History.CopyAuthorUrl}" Tag="{Binding}" Click="HistoryCopyAuthorUrl_Click" />
+                          <MenuItem Classes="historyMenuFolder" Header="{DynamicResource Lang.History.OpenFolder}" Tag="{Binding}" Click="HistoryOpenFolder_Click" />
+                          <MenuItem Classes="historyMenuRename" Header="{DynamicResource Lang.History.Rename}" Tag="{Binding}" Click="HistoryRename_Click" />
+                          <MenuItem Classes="historyMenuRecollect" Header="{DynamicResource Lang.History.Recollect}" Tag="{Binding}" Click="HistoryRecollect_Click" />
+                          <Separator />
+                          <MenuItem Classes="historyMenuTop" Header="{DynamicResource Lang.History.MoveToTop}" Tag="{Binding}" Click="HistoryMoveToTop_Click" />
+                          <MenuItem Classes="historyMenuBottom" Header="{DynamicResource Lang.History.MoveToBottom}" Tag="{Binding}" Click="HistoryMoveToBottom_Click" />
+                          <Separator />
+                          <MenuItem Classes="historyMenuRemove" Header="{DynamicResource Lang.History.Remove}" Tag="{Binding}" Click="HistoryRemove_Click" />
+                        </ContextMenu>
+                      </Border.ContextMenu>
+
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                        <Border Classes="historyAvatar"
+                                ClipToBounds="True"
+                                Background="#24FFFFFF"
+                                VerticalAlignment="Center">
+                          <Grid>
+                            <Image Source="avares://HelloCrab.Core/Assets/app-icon.png"
+                                   Margin="8"
+                                   Opacity="0.82"
+                                   Stretch="Uniform"
+                                   IsHitTestVisible="False" />
+                            <Image Source="{Binding AvatarImage}" Stretch="UniformToFill" />
+                          </Grid>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Classes="historyTextStack" VerticalAlignment="Center">
+                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="7">
+                            <TextBlock Text="{Binding UserName}"
+                                       Classes="emojiText historyName"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Border Grid.Column="1"
+                                    Classes="historyPlatformBadge"
+                                    Padding="7,2"
+                                    CornerRadius="8"
+                                    Background="#267C3AED"
+                                    BorderBrush="#557C3AED"
+                                    BorderThickness="1"
+                                    VerticalAlignment="Center">
+                              <StackPanel Orientation="Horizontal"
+                                          Spacing="4"
+                                          VerticalAlignment="Center">
+                                <Image Source="{Binding PlatformIcon}"
+                                       Width="14"
+                                       Height="14"
+                                       Stretch="Uniform"
+                                       IsHitTestVisible="False" />
+                                <TextBlock Text="{Binding PlatformDisplayText}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryColor}"
+                                           VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                          </Grid>
+                          <TextBlock Classes="caption historyDetail" Text="{Binding UidText}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="caption historyDetail" Text="{Binding ItemsSummary}" />
+                          <TextBlock Classes="caption historyDetail" Text="{Binding UpdatedAtText}" />
+                          <TextBlock Classes="caption historyLargeDetail"
+                                     Text="{Binding OriginalUrl}"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="caption historyLargeDetail"
+                                     Text="{Binding FolderPath}"
+                                     TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="2"
+                                   Classes="historyDragHandle"
+                                   Text="⋮⋮"
+                                   FontSize="17"
+                                   Foreground="{DynamicResource TextSecondaryColor}"
+                                   VerticalAlignment="Center"
+                                   ToolTip.Tip="{DynamicResource Lang.History.Drag}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Button x:Name="HistoryGridToggleButton"
+                      Grid.Row="0"
+                      Width="38"
+                      Height="38"
+                      Padding="0"
+                      Margin="0,-5,0,0"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Top"
+                      Click="HistoryGridToggleButton_Click">
+                <Viewbox Width="18" Height="18">
+                  <Path x:Name="HistoryGridTogglePath"
+                        Data="M7,2 L2,2 L2,7 M11,2 L16,2 L16,7 M2,11 L2,16 L7,16 M16,11 L16,16 L11,16"
+                        Stroke="{DynamicResource TextSecondaryColor}"
+                        StrokeThickness="2"
+                        StrokeLineCap="Square"
+                        StrokeJoin="Miter"
+                        Fill="Transparent" />
+                </Viewbox>
+              </Button>
+            </Grid>
+          </Border>
+
         </Grid>
-      </Border>
-
-    </Grid>
 
 
-    <Canvas x:Name="DragOverlay"
-            Grid.RowSpan="2"
-            IsHitTestVisible="False"
-            Panel.ZIndex="2000" />
+        <Canvas x:Name="DragOverlay"
+                Grid.RowSpan="2"
+                IsHitTestVisible="False"
+                Panel.ZIndex="2000" />
 
-    <!-- 定时自动下载设置。ScheduleEditor 自己提供保存、取消和下次运行预览。 -->
-    <Grid Grid.RowSpan="2"
-          Background="#B3000000"
-          IsVisible="{Binding IsScheduledDownloadEditorVisible}"
-          Panel.ZIndex="2900">
-      <Border Width="780"
-              MaxHeight="900"
-              Margin="24"
-              Padding="12"
-              CornerRadius="12"
-              Background="{DynamicResource CardColor}"
-              BorderBrush="{DynamicResource BorderColor}"
-              BorderThickness="1"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center">
-        <ScrollViewer VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled">
-          <scheduleControls:ScheduleEditor
-              DataContext="{Binding ScheduledDownloadEditor}"
-              ShowEverySeconds="False"
-              ShowEveryMinutes="True"
-              ShowEveryHours="True"
-              ShowDaily="True"
-              ShowWeekly="True"
-              ShowMonthly="True"
-              ShowCron="True" />
-        </ScrollViewer>
-      </Border>
-    </Grid>
+        <!-- 定时自动下载设置。ScheduleEditor 自己提供保存、取消和下次运行预览。 -->
+        <Grid Grid.RowSpan="2"
+              Background="#B3000000"
+              IsVisible="{Binding IsScheduledDownloadEditorVisible}"
+              Panel.ZIndex="2900">
+          <Border Width="780"
+                  MaxHeight="900"
+                  Margin="24"
+                  Padding="12"
+                  CornerRadius="12"
+                  Background="{DynamicResource CardColor}"
+                  BorderBrush="{DynamicResource BorderColor}"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+              <scheduleControls:ScheduleEditor
+                  DataContext="{Binding ScheduledDownloadEditor}"
+                  ShowEverySeconds="False"
+                  ShowEveryMinutes="True"
+                  ShowEveryHours="True"
+                  ShowDaily="True"
+                  ShowWeekly="True"
+                  ShowMonthly="True"
+                  ShowCron="True" />
+            </ScrollViewer>
+          </Border>
+        </Grid>
 
-    <!-- 磁盘空间不足时暂停当前作品，等待用户释放空间后重试或终止。 -->
-    <Grid x:Name="DiskSpaceOverlay"
-          Grid.RowSpan="2"
-          Background="#99000000"
-          IsVisible="False"
-          Panel.ZIndex="3100">
-      <Border Width="470"
-              Padding="22"
-              CornerRadius="10"
-              Background="{DynamicResource CardColor}"
-              BorderBrush="{DynamicResource BorderColor}"
-              BorderThickness="1"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center">
-        <StackPanel Spacing="16">
-          <TextBlock Text="{DynamicResource Lang.Dialog.DiskSpace.Title}"
-                     FontSize="20"
-                     FontWeight="SemiBold" />
-          <TextBlock Text="{DynamicResource Lang.Dialog.DiskSpace.Message}"
-                     Classes="caption"
-                     TextWrapping="Wrap" />
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-            <Button Classes="coral sectionAction"
-                    Content="{DynamicResource Lang.Dialog.DiskSpace.Stop}"
-                    Click="DiskSpaceStopButton_Click" />
-            <Button Grid.Column="1"
-                    Classes="primary sectionAction"
-                    Content="{DynamicResource Lang.Dialog.DiskSpace.Retry}"
-                    Click="DiskSpaceRetryButton_Click" />
-          </Grid>
-        </StackPanel>
-      </Border>
-    </Grid>
+        <!-- 启动后后台统计缓存，仅在用户确认后复用已有的缓存清理命令。 -->
+        <Grid x:Name="StartupCacheOverlay"
+              Grid.RowSpan="2" Background="#99000000"
+              IsVisible="False" Panel.ZIndex="2950">
+          <Border MaxWidth="470" Margin="16" Padding="22" CornerRadius="10"
+                  Background="{DynamicResource CardColor}"
+                  HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Spacing="16">
+              <TextBlock Text="{DynamicResource Lang.Dialog.Cache.Title}"
+                         FontSize="20" FontWeight="SemiBold" />
+              <TextBlock x:Name="StartupCacheSizeText" TextWrapping="Wrap" />
+              <TextBlock Text="{DynamicResource Lang.Dialog.Cache.Description}"
+                         Classes="caption" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Classes="sectionAction"
+                        Content="{DynamicResource Lang.Dialog.Cache.Later}"
+                        Click="StartupCacheDismiss_Click" />
+                <Button Grid.Column="1" Classes="primary sectionAction"
+                        Content="{DynamicResource Lang.Download.ClearCache}"
+                        Command="{Binding ClearImageCacheCommand}"
+                        Click="StartupCacheDismiss_Click" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
 
-    <!-- 停止采集确认对话框：与退出程序保持相同样式。 -->
-    <Grid x:Name="StopCaptureConfirmOverlay"
-          Grid.RowSpan="2"
-          Background="#99000000"
-          IsVisible="False"
-          Panel.ZIndex="3000">
-      <Border Width="420"
-              Padding="22"
-              CornerRadius="10"
-              Background="{DynamicResource CardColor}"
-              BorderBrush="{DynamicResource BorderColor}"
-              BorderThickness="1"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center">
-        <StackPanel Spacing="16">
-          <StackPanel Spacing="6">
-            <TextBlock Text="{DynamicResource Lang.Dialog.Stop.Title}"
-                       FontSize="20"
-                       FontWeight="SemiBold" />
-            <TextBlock Text="{DynamicResource Lang.Dialog.Stop.Message}"
-                       Classes="caption"
-                       TextWrapping="Wrap" />
-          </StackPanel>
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-            <Button Classes="sectionAction"
-                    Content="{DynamicResource Lang.Common.Cancel}"
-                    Click="StopCaptureCancelButton_Click" />
-            <Button Grid.Column="1"
-                    Classes="coral sectionAction"
-                    Content="{DynamicResource Lang.Dialog.Stop.Confirm}"
-                    Click="StopCaptureConfirmButton_Click" />
-          </Grid>
-        </StackPanel>
-      </Border>
-    </Grid>
+        <!-- 磁盘空间不足时暂停当前作品，等待用户释放空间后重试或终止。 -->
+        <Grid x:Name="DiskSpaceOverlay"
+              Grid.RowSpan="2"
+              Background="#99000000"
+              IsVisible="False"
+              Panel.ZIndex="3100">
+          <Border Width="470"
+                  Padding="22"
+                  CornerRadius="10"
+                  Background="{DynamicResource CardColor}"
+                  BorderBrush="{DynamicResource BorderColor}"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+            <StackPanel Spacing="16">
+              <TextBlock Text="{DynamicResource Lang.Dialog.DiskSpace.Title}"
+                         FontSize="20"
+                         FontWeight="SemiBold" />
+              <TextBlock Text="{DynamicResource Lang.Dialog.DiskSpace.Message}"
+                         Classes="caption"
+                         TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Classes="coral sectionAction"
+                        Content="{DynamicResource Lang.Dialog.DiskSpace.Stop}"
+                        Click="DiskSpaceStopButton_Click" />
+                <Button Grid.Column="1"
+                        Classes="primary sectionAction"
+                        Content="{DynamicResource Lang.Dialog.DiskSpace.Retry}"
+                        Click="DiskSpaceRetryButton_Click" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
 
-    <!-- 关闭确认对话框 -->
-    <Grid x:Name="CloseConfirmOverlay"
-          Grid.RowSpan="2"
-          Background="#99000000"
-          IsVisible="False"
-          Panel.ZIndex="3000">
-      <Border Width="560"
-              Padding="22"
-              CornerRadius="10"
-              Background="{DynamicResource CardColor}"
-              BorderBrush="{DynamicResource BorderColor}"
-              BorderThickness="1"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center">
-        <StackPanel Spacing="16">
-          <StackPanel Spacing="6">
-            <TextBlock Text="{DynamicResource Lang.Dialog.Exit.Title}"
-                       FontSize="20"
-                       FontWeight="SemiBold" />
-            <TextBlock Text="{DynamicResource Lang.Dialog.Exit.Message}"
-                       Classes="caption"
-                       TextWrapping="Wrap" />
-          </StackPanel>
-          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
-            <Button Classes="sectionAction"
-                    Content="{DynamicResource Lang.Common.Cancel}"
-                    Click="CloseCancelButton_Click" />
-            <Button Grid.Column="1"
-                    Classes="primary sectionAction"
-                    Content="{DynamicResource Lang.Dialog.Exit.MinimizeToTray}"
-                    Click="CloseMinimizeToTrayButton_Click" />
-            <Button Grid.Column="2"
-                    Classes="coral sectionAction"
-                    Content="{DynamicResource Lang.Dialog.Exit.Confirm}"
-                    Click="CloseConfirmButton_Click" />
-          </Grid>
-        </StackPanel>
-      </Border>
-    </Grid>
+        <!-- 停止采集确认对话框：与退出程序保持相同样式。 -->
+        <Grid x:Name="StopCaptureConfirmOverlay"
+              Grid.RowSpan="2"
+              Background="#99000000"
+              IsVisible="False"
+              Panel.ZIndex="3000">
+          <Border Width="420"
+                  Padding="22"
+                  CornerRadius="10"
+                  Background="{DynamicResource CardColor}"
+                  BorderBrush="{DynamicResource BorderColor}"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+            <StackPanel Spacing="16">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{DynamicResource Lang.Dialog.Stop.Title}"
+                           FontSize="20"
+                           FontWeight="SemiBold" />
+                <TextBlock Text="{DynamicResource Lang.Dialog.Stop.Message}"
+                           Classes="caption"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Classes="sectionAction"
+                        Content="{DynamicResource Lang.Common.Cancel}"
+                        Click="StopCaptureCancelButton_Click" />
+                <Button Grid.Column="1"
+                        Classes="coral sectionAction"
+                        Content="{DynamicResource Lang.Dialog.Stop.Confirm}"
+                        Click="StopCaptureConfirmButton_Click" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
 
-    <!-- 重命名历史作者 -->
-    <Grid x:Name="HistoryRenameOverlay"
-          Grid.RowSpan="2"
-          Background="#99000000"
-          IsVisible="False"
-          Panel.ZIndex="3090">
-      <Border Width="470"
-              Padding="22"
-              CornerRadius="10"
-              Background="{DynamicResource CardColor}"
-              BorderBrush="{DynamicResource BorderColor}"
-              BorderThickness="1"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center">
-        <StackPanel Spacing="15">
-          <StackPanel Spacing="7">
-            <TextBlock Text="{DynamicResource Lang.Dialog.Rename.Title}"
-                       FontSize="20"
-                       FontWeight="SemiBold" />
-            <TextBlock x:Name="HistoryRenameAuthorText"
-                       Classes="caption"
-                       TextWrapping="Wrap" />
-            <TextBlock Text="{DynamicResource Lang.Dialog.Rename.Message}"
-                       Classes="caption"
-                       TextWrapping="Wrap" />
-          </StackPanel>
-          <TextBox x:Name="HistoryRenameTextBox"
-                   Height="42"
-                   MaxLength="120"
-                   Padding="12,0"
-                   VerticalContentAlignment="Center"
-                   KeyDown="HistoryRenameTextBox_KeyDown" />
-          <TextBlock x:Name="HistoryRenameErrorText"
-                     Foreground="#F87171"
-                     TextWrapping="Wrap"
-                     IsVisible="False" />
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-            <Button Classes="sectionAction"
-                    Content="{DynamicResource Lang.Common.Cancel}"
-                    Click="HistoryRenameCancelButton_Click" />
-            <Button x:Name="HistoryRenameConfirmButton"
-                    Grid.Column="1"
-                    Classes="primary sectionAction"
-                    Content="{DynamicResource Lang.Dialog.Rename.Confirm}"
-                    Click="HistoryRenameConfirmButton_Click" />
-          </Grid>
-        </StackPanel>
-      </Border>
-    </Grid>
+        <!-- 关闭确认对话框 -->
+        <Grid x:Name="CloseConfirmOverlay"
+              Grid.RowSpan="2"
+              Background="#99000000"
+              IsVisible="False"
+              Panel.ZIndex="3000">
+          <Border Width="560"
+                  Padding="22"
+                  CornerRadius="10"
+                  Background="{DynamicResource CardColor}"
+                  BorderBrush="{DynamicResource BorderColor}"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+            <StackPanel Spacing="16">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{DynamicResource Lang.Dialog.Exit.Title}"
+                           FontSize="20"
+                           FontWeight="SemiBold" />
+                <TextBlock Text="{DynamicResource Lang.Dialog.Exit.Message}"
+                           Classes="caption"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <Button Classes="sectionAction"
+                        Content="{DynamicResource Lang.Common.Cancel}"
+                        Click="CloseCancelButton_Click" />
+                <Button Grid.Column="1"
+                        Classes="primary sectionAction"
+                        Content="{DynamicResource Lang.Dialog.Exit.MinimizeToTray}"
+                        Click="CloseMinimizeToTrayButton_Click" />
+                <Button Grid.Column="2"
+                        Classes="coral sectionAction"
+                        Content="{DynamicResource Lang.Dialog.Exit.Confirm}"
+                        Click="CloseConfirmButton_Click" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
 
-    <!-- 删除历史作者确认对话框 -->
-    <Grid x:Name="HistoryDeleteOverlay"
-          Grid.RowSpan="2"
-          Background="#99000000"
-          IsVisible="False"
-          Panel.ZIndex="3100">
-      <Border Width="590"
-              Padding="22"
-              CornerRadius="10"
-              Background="{DynamicResource CardColor}"
-              BorderBrush="{DynamicResource BorderColor}"
-              BorderThickness="1"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center">
-        <StackPanel Spacing="16">
-          <StackPanel Spacing="7">
-            <TextBlock Text="{DynamicResource Lang.Dialog.Delete.Title}"
-                       FontSize="20"
-                       FontWeight="SemiBold" />
-            <TextBlock x:Name="HistoryDeleteAuthorText"
-                       Classes="emojiText"
-                       FontWeight="SemiBold"
-                       TextWrapping="Wrap" />
-            <TextBlock Text="{DynamicResource Lang.Dialog.Delete.Message}"
-                       Classes="caption"
-                       TextWrapping="Wrap" />
-            <TextBlock x:Name="HistoryDeletePathText"
-                       Classes="caption"
-                       TextWrapping="Wrap" />
-            <TextBlock Text="{DynamicResource Lang.Dialog.Delete.Warning}"
-                       Foreground="#F87171"
-                       FontWeight="SemiBold" />
-          </StackPanel>
-          <Grid ColumnDefinitions="Auto,*,*" ColumnSpacing="10">
-            <Button MinWidth="92"
-                    Classes="sectionAction"
-                    Content="{DynamicResource Lang.Common.Cancel}"
-                    Click="HistoryDeleteCancelButton_Click" />
-            <Button Grid.Column="1"
-                    Classes="sectionAction"
-                    Content="{DynamicResource Lang.Dialog.Delete.HistoryOnly}"
-                    Click="HistoryDeleteHistoryOnlyButton_Click" />
-            <Button Grid.Column="2"
-                    Classes="primary sectionAction"
-                    Content="{DynamicResource Lang.Dialog.Delete.WithFiles}"
-                    Click="HistoryDeleteFilesButton_Click" />
-          </Grid>
-        </StackPanel>
-      </Border>
-    </Grid>
+        <!-- 重命名历史作者 -->
+        <Grid x:Name="HistoryRenameOverlay"
+              Grid.RowSpan="2"
+              Background="#99000000"
+              IsVisible="False"
+              Panel.ZIndex="3090">
+          <Border Width="470"
+                  Padding="22"
+                  CornerRadius="10"
+                  Background="{DynamicResource CardColor}"
+                  BorderBrush="{DynamicResource BorderColor}"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+            <StackPanel Spacing="15">
+              <StackPanel Spacing="7">
+                <TextBlock Text="{DynamicResource Lang.Dialog.Rename.Title}"
+                           FontSize="20"
+                           FontWeight="SemiBold" />
+                <TextBlock x:Name="HistoryRenameAuthorText"
+                           Classes="caption"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{DynamicResource Lang.Dialog.Rename.Message}"
+                           Classes="caption"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBox x:Name="HistoryRenameTextBox"
+                       Height="42"
+                       MaxLength="120"
+                       Padding="12,0"
+                       VerticalContentAlignment="Center"
+                       KeyDown="HistoryRenameTextBox_KeyDown" />
+              <TextBlock x:Name="HistoryRenameErrorText"
+                         Foreground="#F87171"
+                         TextWrapping="Wrap"
+                         IsVisible="False" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Classes="sectionAction"
+                        Content="{DynamicResource Lang.Common.Cancel}"
+                        Click="HistoryRenameCancelButton_Click" />
+                <Button x:Name="HistoryRenameConfirmButton"
+                        Grid.Column="1"
+                        Classes="primary sectionAction"
+                        Content="{DynamicResource Lang.Dialog.Rename.Confirm}"
+                        Click="HistoryRenameConfirmButton_Click" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- 删除历史作者确认对话框 -->
+        <Grid x:Name="HistoryDeleteOverlay"
+              Grid.RowSpan="2"
+              Background="#99000000"
+              IsVisible="False"
+              Panel.ZIndex="3100">
+          <Border Width="590"
+                  Padding="22"
+                  CornerRadius="10"
+                  Background="{DynamicResource CardColor}"
+                  BorderBrush="{DynamicResource BorderColor}"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+            <StackPanel Spacing="16">
+              <StackPanel Spacing="7">
+                <TextBlock Text="{DynamicResource Lang.Dialog.Delete.Title}"
+                           FontSize="20"
+                           FontWeight="SemiBold" />
+                <TextBlock x:Name="HistoryDeleteAuthorText"
+                           Classes="emojiText"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{DynamicResource Lang.Dialog.Delete.Message}"
+                           Classes="caption"
+                           TextWrapping="Wrap" />
+                <TextBlock x:Name="HistoryDeletePathText"
+                           Classes="caption"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{DynamicResource Lang.Dialog.Delete.Warning}"
+                           Foreground="#F87171"
+                           FontWeight="SemiBold" />
+              </StackPanel>
+              <Grid ColumnDefinitions="Auto,*,*" ColumnSpacing="10">
+                <Button MinWidth="92"
+                        Classes="sectionAction"
+                        Content="{DynamicResource Lang.Common.Cancel}"
+                        Click="HistoryDeleteCancelButton_Click" />
+                <Button Grid.Column="1"
+                        Classes="sectionAction"
+                        Content="{DynamicResource Lang.Dialog.Delete.HistoryOnly}"
+                        Click="HistoryDeleteHistoryOnlyButton_Click" />
+                <Button Grid.Column="2"
+                        Classes="primary sectionAction"
+                        Content="{DynamicResource Lang.Dialog.Delete.WithFiles}"
+                        Click="HistoryDeleteFilesButton_Click" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
       </Grid>
     </Border>
 

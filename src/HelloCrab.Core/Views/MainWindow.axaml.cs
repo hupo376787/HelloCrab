@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using HelloCrab.Core.Models;
 using HelloCrab.Core.Services.Localization;
 using HelloCrab.Core.ViewModels;
@@ -16,6 +17,8 @@ namespace HelloCrab.Core.Views;
 
 public partial class MainWindow : Window
 {
+    private const double SettingsSidebarBreakpoint = 500;
+
     private DownloadHistoryItem? _draggedHistoryItem;
     private DownloadHistoryItem? _pendingHistoryDeleteItem;
     private DownloadHistoryItem? _pendingHistoryRenameItem;
@@ -34,11 +37,23 @@ public partial class MainWindow : Window
         InitializeComponent();
         Closing += MainWindow_Closing;
         Closed += OnClosed;
-        Opened += (_, _) => UpdateWindowFrame();
+        Opened += (_, _) =>
+        {
+            UpdateWindowFrame();
+            UpdateSettingsSidebarVisibility(Bounds.Width);
+        };
+        SizeChanged += MainWindow_SizeChanged;
         PropertyChanged += MainWindow_PropertyChanged;
         DataContextChanged += MainWindow_DataContextChanged;
         InitializeHistoryGrid();
         Deactivated += (_, _) => EndHistoryDrag(saveOrder: true);
+
+        // 标题栏中的图标、文字和空白处都应能拖动；右侧按钮保留自身点击行为。
+        TitleBar.AddHandler(
+            PointerPressedEvent,
+            TitleBar_PointerPressed,
+            RoutingStrategies.Tunnel,
+            handledEventsToo: true);
 
         // ListBox/ScrollViewer 可能把 PointerMoved 标记为已处理，使用 handledEventsToo
         // 确保历史拖动在整个窗口范围内都能持续收到移动和释放事件。
@@ -106,6 +121,20 @@ public partial class MainWindow : Window
         ResizeHandles.IsVisible = !isMaximized && CanResize;
     }
 
+    private void MainWindow_SizeChanged(object? sender, SizeChangedEventArgs e)
+        => UpdateSettingsSidebarVisibility(e.NewSize.Width);
+
+    private void UpdateSettingsSidebarVisibility(double windowWidth)
+    {
+        if (windowWidth <= 0)
+            return;
+
+        var showSidebar = windowWidth >= SettingsSidebarBreakpoint;
+        SettingsSidebar.IsVisible = showSidebar;
+        MainWorkspace.ColumnDefinitions[0].Width = new GridLength(showSidebar ? 430 : 0);
+        MainWorkspace.ColumnSpacing = showSidebar ? 16 : 0;
+    }
+
     private void ResizeHandle_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (WindowState != WindowState.Normal
@@ -153,6 +182,14 @@ public partial class MainWindow : Window
 
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        for (var visual = e.Source as Visual;
+             visual is not null && !ReferenceEquals(visual, TitleBar);
+             visual = visual.GetVisualParent())
+        {
+            if (visual is Button)
+                return;
+        }
+
         var point = e.GetCurrentPoint(this);
         if (!point.Properties.IsLeftButtonPressed)
             return;
@@ -716,6 +753,8 @@ public partial class MainWindow : Window
 
     private async void OnClosed(object? sender, EventArgs e)
     {
+        _startupCacheCheckCts?.Cancel();
+        _floatingLogoWindow?.Close();
         UnbindDiskSpacePrompt();
         CancelDiskSpacePrompt();
         if (_subscribedLogs is not null)

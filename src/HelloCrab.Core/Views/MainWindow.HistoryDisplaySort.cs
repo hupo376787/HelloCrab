@@ -172,7 +172,7 @@ public partial class MainWindow
 
     private static MenuItem CreateHistorySortMenuItem(Action action)
     {
-        var item = new MenuItem();
+        var item = new MenuItem { StaysOpenOnClick = true };
         item.Click += (_, _) => action();
         return item;
     }

@@ -19,6 +19,11 @@ public sealed class ImageCacheService : IDisposable
         new(StringComparer.Ordinal);
 
     public ImageCacheService()
+        : this(Path.Combine(AppContext.BaseDirectory, "image-cache"))
+    {
+    }
+
+    internal ImageCacheService(string cacheDirectory)
     {
         _httpClient = new HttpClient(new HttpClientHandler
         {
@@ -34,7 +39,7 @@ public sealed class ImageCacheService : IDisposable
         _httpClient.DefaultRequestHeaders.Accept.ParseAdd(
             "image/avif,image/webp,image/apng,image/*,*/*;q=0.8");
 
-        _cacheDirectory = Path.Combine(AppContext.BaseDirectory, "image-cache");
+        _cacheDirectory = cacheDirectory;
         try
         {
             Directory.CreateDirectory(_cacheDirectory);
@@ -51,6 +56,28 @@ public sealed class ImageCacheService : IDisposable
     }
 
     public string CacheDirectory => _cacheDirectory;
+
+    private static EnumerationOptions CacheEnumerationOptions() => new()
+    {
+        RecurseSubdirectories = true,
+        IgnoreInaccessible = true,
+        AttributesToSkip = FileAttributes.ReparsePoint
+    };
+
+    public Task<long> GetDiskCacheSizeAsync(CancellationToken cancellationToken = default)
+        => Task.Run(() =>
+        {
+            long bytes = 0;
+            var options = CacheEnumerationOptions();
+            foreach (var file in new DirectoryInfo(_cacheDirectory).EnumerateFiles("*", options))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try { bytes += file.Length; }
+                catch (IOException) { } // 下载、清理过程中，文件可能已被替换或删除。
+                catch (UnauthorizedAccessException) { }
+            }
+            return bytes;
+        }, cancellationToken);
 
     /// <summary>
     /// 删除 image-cache 目录中的磁盘文件。界面当前正在显示的 Bitmap 由各自的
@@ -69,7 +96,7 @@ public sealed class ImageCacheService : IDisposable
         long releasedBytes = 0;
 
         var files = Directory
-            .EnumerateFiles(_cacheDirectory, "*", SearchOption.AllDirectories)
+            .EnumerateFiles(_cacheDirectory, "*", CacheEnumerationOptions())
             .ToArray();
 
         foreach (var file in files)
@@ -100,7 +127,7 @@ public sealed class ImageCacheService : IDisposable
         }
 
         foreach (var directory in Directory
-                     .EnumerateDirectories(_cacheDirectory, "*", SearchOption.AllDirectories)
+                     .EnumerateDirectories(_cacheDirectory, "*", CacheEnumerationOptions())
                      .OrderByDescending(static path => path.Length))
         {
             try

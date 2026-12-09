@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:HelloCrab.Core.Controls"
+        x:Class="HelloCrab.Core.Views.FloatingLogoWindow"
+        Title="HelloCrab"
+        Width="100" Height="100"
+        MinWidth="100" MinHeight="100" MaxWidth="100" MaxHeight="100"
+        CanResize="False" CanMinimize="False" CanMaximize="False"
+        WindowDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True">
+  <Border Background="Transparent"
+          PointerPressed="Logo_PointerPressed"
+          PointerEntered="Logo_PointerEntered">
+    <Border.ContextMenu>
+      <ContextMenu Opened="Actions_Opened">
+        <MenuItem Header="{DynamicResource Lang.FloatingLogo.Motions}">
+          <MenuItem Header="{DynamicResource Lang.FloatingLogo.Pinch}" Click="Pinch_Click" />
+          <MenuItem Header="{DynamicResource Lang.FloatingLogo.Spin}" Click="Spin_Click" />
+          <MenuItem Header="{DynamicResource Lang.FloatingLogo.Jump}" Click="Jump_Click" />
+          <Separator />
+          <MenuItem Header="{DynamicResource Lang.FloatingLogo.AutoAnimate}"
+                    ToggleType="CheckBox" IsChecked="True" Click="AutoAnimate_Click" />
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{DynamicResource Lang.FloatingLogo.ShowMain}" Click="ShowMain_Click" />
+        <MenuItem Header="{DynamicResource Lang.FloatingLogo.ShowHistory}" Click="ShowHistory_Click" />
+        <MenuItem Header="{DynamicResource Lang.FloatingLogo.Theme}" Click="Theme_Click" />
+        <MenuItem Header="{DynamicResource Lang.FloatingLogo.Stop}" Click="Stop_Click"
+                  IsEnabled="{Binding IsCapturing}" />
+        <Separator />
+        <MenuItem Header="{DynamicResource Lang.FloatingLogo.Hide}" Click="Hide_Click" />
+      </ContextMenu>
+    </Border.ContextMenu>
+    <ToolTip.Tip>
+      <StackPanel Spacing="4" MaxWidth="280">
+        <TextBlock Text="{DynamicResource Lang.FloatingLogo.Hint}" />
+        <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ToolTip.Tip>
+    <Grid Margin="5">
+      <controls:AnimatedCrabLogo x:Name="CrabLogo" />
+      <Border Width="12" Height="12" CornerRadius="6"
+              Background="#10B981" BorderBrush="White" BorderThickness="2"
+              HorizontalAlignment="Right" VerticalAlignment="Bottom"
+              IsVisible="{Binding IsCapturing}" IsHitTestVisible="False" />
+    </Grid>
+  </Border>
+</Window>

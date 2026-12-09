@@ -146,6 +146,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         Platforms = registry.Platforms;
 
         var settings = _settingsService.Load();
+        if (settings.FloatingLogoX is { } logoX && settings.FloatingLogoY is { } logoY)
+            FloatingLogoPosition = new Avalonia.PixelPoint(logoX, logoY);
         foreach (var term in settings.HistorySearchTerms ?? new List<string>())
         {
             var normalizedTerm = term?.Trim();
@@ -2689,6 +2691,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             LastBrowserUrl = CurrentUrl,
             DownloadRoot = DownloadRoot,
             HistorySearchTerms = GetHistorySearchTermsForSave(),
+            FloatingLogoX = FloatingLogoPosition?.X,
+            FloatingLogoY = FloatingLogoPosition?.Y,
             DownloadVideo = DownloadVideo,
             DownloadImage = DownloadImage,
             IncludeWorkId = IncludeWorkId,

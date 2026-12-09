@@ -75,6 +75,16 @@ public sealed class SettingsService
                 settings.PageDelaySeconds = 10;
                 settings.Version = 16;
             }
+            if (settings.Version < 17)
+            {
+                // 旧版在 Closed 后读取坐标，可能把窗口释放后的默认 (0, 0) 当成位置保存。
+                if (settings.FloatingLogoX == 0 && settings.FloatingLogoY == 0)
+                {
+                    settings.FloatingLogoX = null;
+                    settings.FloatingLogoY = null;
+                }
+                settings.Version = 17;
+            }
             if (string.IsNullOrWhiteSpace(settings.LanguageCode))
                 settings.LanguageCode = "zh-CN";
 

@@ -2,7 +2,7 @@ namespace HelloCrab.Core.Services.Settings;
 
 public sealed class AppSettings
 {
-    public int Version { get; set; } = 16;
+    public int Version { get; set; } = 17;
 
     /// <summary>
     /// Light 或 Dark。
@@ -15,6 +15,8 @@ public sealed class AppSettings
     public string LastBrowserUrl { get; set; } = string.Empty;
     public string DownloadRoot { get; set; } = string.Empty;
     public List<string> HistorySearchTerms { get; set; } = new();
+    public int? FloatingLogoX { get; set; }
+    public int? FloatingLogoY { get; set; }
     public bool DownloadVideo { get; set; } = true;
     public bool DownloadImage { get; set; } = true;
     public bool IncludeWorkId { get; set; } = false;

@@ -34,104 +34,22 @@ public sealed class PlaywrightChromiumInstaller
         try
         {
             EnsureInstallDirectoryWritable();
+            progress?.Report(new ChromiumInstallProgress(null, "Chromium", "source:official"));
+            var official = await RunInstallAttemptAsync(null, OfficialIdleTimeoutMilliseconds,
+                progress, cancellationToken);
+            if (official.ExitCode == 0)
+                return 0;
 
-            var previousBrowsersPath = Environment.GetEnvironmentVariable(
-                BrowsersPathEnvironmentVariable,
-                EnvironmentVariableTarget.Process);
-            var previousDownloadHost = Environment.GetEnvironmentVariable(
-                DownloadHostEnvironmentVariable,
-                EnvironmentVariableTarget.Process);
-            var previousChromiumDownloadHost = Environment.GetEnvironmentVariable(
-                ChromiumDownloadHostEnvironmentVariable,
-                EnvironmentVariableTarget.Process);
-            var previousDownloadTimeout = Environment.GetEnvironmentVariable(
-                DownloadTimeoutEnvironmentVariable,
-                EnvironmentVariableTarget.Process);
+            cancellationToken.ThrowIfCancellationRequested();
+            progress?.Report(new ChromiumInstallProgress(null, "Chromium", "source:mirror"));
+            var mirror = await RunInstallAttemptAsync(DomesticMirror, MirrorIdleTimeoutMilliseconds,
+                progress, cancellationToken);
+            if (mirror.ExitCode == 0)
+                return 0;
 
-            try
-            {
-                Environment.SetEnvironmentVariable(
-                    BrowsersPathEnvironmentVariable,
-                    PreferredInstallDirectory,
-                    EnvironmentVariableTarget.Process);
-
-                // 第一轮严格走 Playwright 官方 CDN。PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT
-                // 实际是“socket 无数据空闲超时”，这里设置为 8 秒：只要官方源持续有数据，
-                // 下载就继续；若卡住约 8 秒则快速失败并进入国内镜像重试。
-                ConfigureDownloadSource(
-                    host: null,
-                    timeoutMilliseconds: OfficialIdleTimeoutMilliseconds);
-                progress?.Report(new ChromiumInstallProgress(
-                    null,
-                    "Chromium",
-                    "source:official"));
-
-                int officialExitCode;
-                try
-                {
-                    officialExitCode = await RunInstallAttemptAsync(
-                        progress,
-                        cancellationToken);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch
-                {
-                    // 网络层异常同样视为官方源失败，继续尝试国内镜像。
-                    officialExitCode = -1;
-                }
-
-                if (officialExitCode == 0)
-                    return 0;
-
-                cancellationToken.ThrowIfCancellationRequested();
-
-                // 官方 CDN 失败后才切到国内镜像。使用相同 Playwright 版本路径，
-                // 已成功写入的组件会由安装器自行复用，不重复做无意义下载。
-                ConfigureDownloadSource(
-                    DomesticMirror,
-                    MirrorIdleTimeoutMilliseconds);
-                progress?.Report(new ChromiumInstallProgress(
-                    null,
-                    "Chromium",
-                    "source:mirror"));
-
-                try
-                {
-                    return await RunInstallAttemptAsync(
-                        progress,
-                        cancellationToken);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch
-                {
-                    return -1;
-                }
-            }
-            finally
-            {
-                Environment.SetEnvironmentVariable(
-                    BrowsersPathEnvironmentVariable,
-                    previousBrowsersPath,
-                    EnvironmentVariableTarget.Process);
-                Environment.SetEnvironmentVariable(
-                    DownloadHostEnvironmentVariable,
-                    previousDownloadHost,
-                    EnvironmentVariableTarget.Process);
-                Environment.SetEnvironmentVariable(
-                    ChromiumDownloadHostEnvironmentVariable,
-                    previousChromiumDownloadHost,
-                    EnvironmentVariableTarget.Process);
-                Environment.SetEnvironmentVariable(
-                    DownloadTimeoutEnvironmentVariable,
-                    previousDownloadTimeout,
-                    EnvironmentVariableTarget.Process);
-            }
+            throw new InvalidOperationException(
+                $"Chromium 安装失败。官方源（退出码 {official.ExitCode}）：{official.Output}"
+                + $"；镜像源（退出码 {mirror.ExitCode}）：{mirror.Output}");
         }
         finally
         {
@@ -139,60 +57,77 @@ public sealed class PlaywrightChromiumInstaller
         }
     }
 
-    private static void ConfigureDownloadSource(
-        string? host,
-        string timeoutMilliseconds)
-    {
-        Environment.SetEnvironmentVariable(
-            DownloadHostEnvironmentVariable,
-            host,
-            EnvironmentVariableTarget.Process);
-        Environment.SetEnvironmentVariable(
-            ChromiumDownloadHostEnvironmentVariable,
-            host,
-            EnvironmentVariableTarget.Process);
-        Environment.SetEnvironmentVariable(
-            DownloadTimeoutEnvironmentVariable,
-            timeoutMilliseconds,
-            EnvironmentVariableTarget.Process);
-    }
-
-    private static async Task<int> RunInstallAttemptAsync(
+    private async Task<(int ExitCode, string Output)> RunInstallAttemptAsync(
+        string? downloadHost,
+        string timeoutMilliseconds,
         IProgress<ChromiumInstallProgress>? progress,
         CancellationToken cancellationToken)
     {
-        var originalOut = Console.Out;
-        var originalError = Console.Error;
+        // GUI 程序没有可继承的控制台。显式重定向子进程输出，才能可靠启动安装器
+        // 并保留 Node/Playwright 的真实错误，而不是仅得到一个退出码。
+        var driverRoot = Path.Combine(AppContext.BaseDirectory, ".playwright");
+        var nodePlatform = OperatingSystem.IsWindows() ? "win32_x64"
+            : OperatingSystem.IsMacOS()
+                ? (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture
+                    == System.Runtime.InteropServices.Architecture.Arm64 ? "darwin-arm64" : "darwin-x64")
+                : (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture
+                    == System.Runtime.InteropServices.Architecture.Arm64 ? "linux-arm64" : "linux-x64");
+        var nodePath = Path.Combine(driverRoot, "node", nodePlatform,
+            OperatingSystem.IsWindows() ? "node.exe" : "node");
+        var cliPath = Path.Combine(driverRoot, "package", "cli.js");
+        if (!File.Exists(nodePath) || !File.Exists(cliPath))
+            throw new FileNotFoundException(
+                $"Chromium 安装组件缺失，请完整解压程序（包括 .playwright 文件夹）。需要：{nodePath}；{cliPath}");
 
-        using var outputWriter = new PlaywrightInstallProgressWriter(
-            originalOut,
-            progress);
-        using var errorWriter = new PlaywrightInstallProgressWriter(
-            originalError,
-            progress);
-
-        try
+        var startInfo = new System.Diagnostics.ProcessStartInfo(nodePath)
         {
-            // HelloCrab 无头/显示模式都显式使用完整 Chrome for Testing 可执行文件，
-            // 不需要额外下载 chromium-headless-shell。Playwright 仍会完成它自身需要
-            // 的小型支持组件，但 UI 在 Chromium 100% 后保持静止，不再来回滚动。
-            Console.SetOut(outputWriter);
-            Console.SetError(errorWriter);
-
-            var exitCode = await Task.Run(
-                () => Microsoft.Playwright.Program.Main(
-                    new[] { "install", "chromium", "--no-shell" }),
-                cancellationToken);
-
-            outputWriter.FlushPending();
-            errorWriter.FlushPending();
-            return exitCode;
-        }
-        finally
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+            WorkingDirectory = AppContext.BaseDirectory
+        };
+        startInfo.ArgumentList.Add(cliPath);
+        startInfo.ArgumentList.Add("install");
+        startInfo.ArgumentList.Add("chromium");
+        startInfo.ArgumentList.Add("--no-shell");
+        startInfo.Environment[BrowsersPathEnvironmentVariable] = PreferredInstallDirectory;
+        startInfo.Environment[DownloadTimeoutEnvironmentVariable] = timeoutMilliseconds;
+        // 不修改整个应用的环境变量，避免影响正在运行的浏览器。
+        startInfo.Environment.Remove(DownloadHostEnvironmentVariable);
+        startInfo.Environment.Remove(ChromiumDownloadHostEnvironmentVariable);
+        if (downloadHost is not null)
         {
-            Console.SetOut(originalOut);
-            Console.SetError(originalError);
+            startInfo.Environment[DownloadHostEnvironmentVariable] = downloadHost;
+            startInfo.Environment[ChromiumDownloadHostEnvironmentVariable] = downloadHost;
         }
+
+        using var outputWriter = new PlaywrightInstallProgressWriter(TextWriter.Null, progress);
+        using var errorWriter = new PlaywrightInstallProgressWriter(TextWriter.Null, progress);
+        using var process = new System.Diagnostics.Process { StartInfo = startInfo };
+        process.Start();
+        using var registration = cancellationToken.Register(() =>
+        {
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) { }
+        });
+        var stdout = PumpInstallOutputAsync(process.StandardOutput, outputWriter);
+        var stderr = PumpInstallOutputAsync(process.StandardError, errorWriter);
+        await Task.WhenAll(process.WaitForExitAsync(cancellationToken), stdout, stderr);
+        cancellationToken.ThrowIfCancellationRequested();
+        outputWriter.FlushPending();
+        errorWriter.FlushPending();
+        return (process.ExitCode, $"{errorWriter.RecentOutput} {outputWriter.RecentOutput}".Trim());
+    }
+
+    private static async Task PumpInstallOutputAsync(StreamReader reader, TextWriter writer)
+    {
+        var buffer = new char[1024];
+        int count;
+        while ((count = await reader.ReadAsync(buffer)) > 0)
+            writer.Write(new string(buffer, 0, count));
     }
 
     /// <summary>
@@ -398,6 +333,7 @@ public sealed class PlaywrightChromiumInstaller
         private readonly TextWriter _inner;
         private readonly IProgress<ChromiumInstallProgress>? _progress;
         private readonly StringBuilder _line = new();
+        private readonly Queue<string> _recentLines = new();
         private readonly object _sync = new();
         private string _stage = "Chromium";
         private string? _lastReportKey;
@@ -414,6 +350,15 @@ public sealed class PlaywrightChromiumInstaller
         }
 
         public override Encoding Encoding => _inner.Encoding;
+
+        public string RecentOutput
+        {
+            get
+            {
+                lock (_sync)
+                    return string.Join(" | ", _recentLines);
+            }
+        }
 
         public override void Write(char value)
         {
@@ -491,11 +436,15 @@ public sealed class PlaywrightChromiumInstaller
 
         private void ReportLine(string rawLine)
         {
-            if (_progress is null)
-                return;
-
             var line = StripAnsi(rawLine).Trim();
             if (line.Length == 0)
+                return;
+
+            _recentLines.Enqueue(line.Length > 600 ? line[..600] : line);
+            while (_recentLines.Count > 8)
+                _recentLines.Dequeue();
+
+            if (_progress is null)
                 return;
 
             var stageMatch = DownloadStageRegex.Match(line);
