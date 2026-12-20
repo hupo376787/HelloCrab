@@ -23,12 +23,23 @@ public sealed class WeiboSiteAdapter : ISiteAdapter
     public bool CanHandlePage(string pageUrl)
     {
         if (!Uri.TryCreate(pageUrl, UriKind.Absolute, out var uri)
+            || uri.Scheme is not ("http" or "https")
             || !IsWeiboHost(uri.Host))
         {
             return false;
         }
 
-        return !string.IsNullOrWhiteSpace(TryReadProfileUid(uri));
+        if (!string.IsNullOrWhiteSpace(TryReadProfileUid(uri)))
+            return true;
+
+        // /n/昵称 是另一种作者主页入口。昵称不等于 UID，实际身份仍从
+        // mymblog 请求的 uid 和作品作者字段读取，供过滤、历史记录和目录复用。
+        var segments = uri.AbsolutePath.Trim('/').Split('/');
+        return segments.Length == 2
+               && segments[0].Equals("n", StringComparison.OrdinalIgnoreCase)
+               && !string.IsNullOrWhiteSpace(Uri.UnescapeDataString(segments[1]))
+               && !Uri.UnescapeDataString(segments[1]).Any(character =>
+                   character is '/' or '\\' || char.IsControl(character));
     }
 
     public bool IsTargetResponse(

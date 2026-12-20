@@ -1,5 +1,9 @@
 # 微博作者主页解析
 
+支持 UID 主页（如 `https://weibo.com/u/7297202749`）和昵称主页（如
+`https://weibo.com/n/TENMILES7`）。昵称地址的作者 UID 仍以作品接口中的
+`uid` 和作者字段为准，下载目录及历史记录继续按 UID 识别作者。
+
 `WeiboSiteAdapter` 监听作者主页滚动时产生的：
 
 ```text
